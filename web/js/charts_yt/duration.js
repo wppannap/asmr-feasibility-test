@@ -21,7 +21,7 @@ const RULES = [
 const SCRIPT_ORDER = [
   { match: /Korean/i, label: "Korean" },
   { match: /Japanese/i, label: "Japanese" },
-  { match: /Han|Chinese/i, label: "Han" },
+  { match: /Han|Chinese/i, label: "Chinese" },
   { match: /Latin/i, label: "Latin" },
 ];
 
