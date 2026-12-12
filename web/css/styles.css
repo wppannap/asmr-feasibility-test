@@ -8,8 +8,10 @@
   --nav-h: 40px;
   --font-body: var(--font-ui);
   --shadow: none;
-  --page-max: 1100px;
-  --page-gutter: clamp(24px, 5.5vw, 68px);
+  --text-w: 800px;
+  --figure-w: 1400px;
+  --page-max: var(--text-w);
+  --page-gutter: clamp(16px, 3vw, 32px);
 }
 
 *,
@@ -71,15 +73,15 @@ body::before {
   position: absolute;
   left: 50%;
   top: 48%;
-  width: min(250px, 54vw);
-  max-width: min(250px, 54vw);
+  width: min(460px, 78vw);
+  max-width: min(460px, 78vw);
   height: auto;
   transform: translate(-50%, -50%);
   opacity: 0;
   z-index: 1;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 72%, transparent 97%);
-  mask-image: radial-gradient(ellipse at 50% 46%, #000 72%, transparent 97%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 64% at 58% 56%, #000 42%, transparent 74%);
+  mask-image: radial-gradient(ellipse 72% 64% at 58% 56%, #000 42%, transparent 74%);
 }
 
 .intro-danmaku {
@@ -2110,7 +2112,7 @@ input[type="range"] {
   max-width: 9rem;
 }
 .src-cap { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.72rem; max-width: 40rem; }
-.src-block { width: min(1120px, 94vw); margin: 2rem auto 1rem; color: var(--muted); font-size: 0.78rem; }
+.src-block { width: min(var(--text-w), calc(100% - 32px)); max-width: var(--text-w); margin: 2rem auto 1rem; color: var(--muted); font-size: 0.78rem; }
 .src-block h2 { margin: 0 0 0.4rem; color: var(--ink); font-size: 1rem; font-weight: 600; }
 .src-block ul { margin: 0; padding-left: 1.1rem; }
 .sr-only {
@@ -2166,8 +2168,8 @@ input[type="range"] {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  width: min(1120px, 94vw);
-  max-width: 1120px;
+  width: min(var(--figure-w), calc(100% - 32px));
+  max-width: var(--figure-w);
   margin: 0 auto;
   padding: 14vh 0 10vh;
   gap: 0.45rem;
@@ -2289,7 +2291,7 @@ input[type="range"] {
   text-decoration-color: #f0ece3;
 }
 
-.act { width: min(1180px, 94vw); margin: 5.5rem auto 1.2rem; }
+.act { width: min(var(--text-w), calc(100% - 32px)); max-width: var(--text-w); margin: 5.5rem auto 1.2rem; }
 .act-header {
   margin-bottom: 1.7rem;
   padding-bottom: 1.05rem;
@@ -2353,19 +2355,21 @@ input[type="range"] {
   letter-spacing: 0.01em;
 }
 
-.editorial-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-  gap: clamp(2rem, 4vw, 4rem);
-  align-items: center;
-  max-width: 1240px;
-  width: min(1240px, 94vw);
+.editorial-split,
+.editorial-split--reverse {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  width: min(var(--figure-w), calc(100% - 32px));
+  max-width: var(--figure-w);
   margin: 1.5rem auto 2rem;
 }
-.editorial-split--reverse {
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+.editorial-split > .story-prose {
+  width: min(var(--text-w), 100%);
+  max-width: var(--text-w);
+  margin-inline: auto;
 }
-.editorial-split .story-prose { max-width: none; margin: 0; }
 .editorial-split > #scrolly-9,
 .editorial-split > #scrolly-5,
 .editorial-split > #scrolly-bed,
@@ -2389,13 +2393,10 @@ input[type="range"] {
 #scrolly-onset,
 #scrolly-kit,
 #scrolly-3,
-#scrolly-gender {
-  width: min(1240px, 94vw);
-  max-width: 1280px;
-}
+#scrolly-gender,
 #scrolly-phones {
-  width: min(1100px, 94vw);
-  max-width: 1180px;
+  width: min(var(--figure-w), calc(100% - 32px));
+  max-width: var(--figure-w);
 }
 #scrolly-phones .act-eyebrow {
   margin: 0;
@@ -2430,8 +2431,8 @@ input[type="range"] {
 
 .sleep-tips-block {
   position: relative;
-  max-width: 920px;
-  width: min(920px, 94vw);
+  max-width: var(--text-w);
+  width: min(var(--text-w), calc(100% - 32px));
   margin: 2.2rem auto 2.4rem;
   padding: 1.45rem 1.4rem 1.25rem;
   background: rgba(255, 255, 255, 0.03);
@@ -2527,7 +2528,7 @@ input[type="range"] {
 }
 
 @media (max-width: 720px) {
-  .intro-sleeper { width: 200px; max-width: 200px; }
+  .intro-sleeper { width: 220px; max-width: 220px; }
 }
 
 .bed-scroll { position: relative; height: 170vh; width: 100%; }
@@ -2869,15 +2870,22 @@ input[type="range"] {
   .duration-callouts .is-regular { text-align: left; }
 }
 
-/* One editorial frame: same outer edges from the hero through the sources. */
+/* Text stays on one 800 measure. Figures break out to 1400. */
 .hero,
 .site-nav,
 .act,
 body > .story-prose,
+.sleep-tips-block,
+.src-block {
+  width: min(var(--text-w), calc(100% - 32px));
+  max-width: var(--text-w);
+  margin-inline: auto;
+  padding-inline: 0;
+  box-sizing: border-box;
+}
+
 .editorial-split,
 .story-scene.scrolly,
-.sleep-tips-block,
-.src-block,
 #scrolly-1,
 #scrolly-9,
 #scrolly-5,
@@ -2888,11 +2896,23 @@ body > .story-prose,
 #scrolly-3,
 #scrolly-west,
 #scrolly-gender {
-  width: 100%;
-  max-width: var(--page-max);
+  width: min(var(--figure-w), calc(100% - 32px));
+  max-width: var(--figure-w);
   margin-inline: auto;
-  padding-inline: var(--page-gutter);
+  padding-inline: 0;
   box-sizing: border-box;
+}
+
+.story-scene .story-title,
+.story-scene .story-key,
+.story-scene .story-kpis,
+.story-scene .act-eyebrow,
+.story-scene .pin-head,
+.story-scene .src-cap {
+  width: min(var(--text-w), 100%);
+  max-width: var(--text-w);
+  margin-inline: auto;
+  align-self: center;
 }
 
 .site-nav {
@@ -2903,9 +2923,6 @@ body > .story-prose,
   overflow: visible;
 }
 
-.act > .story-prose,
-.act > .act-header,
-.editorial-split > .story-prose,
 .editorial-split > .story-scene,
 .editorial-split > #scrolly-9,
 .editorial-split > #scrolly-5,
@@ -2913,6 +2930,12 @@ body > .story-prose,
   width: 100%;
   max-width: none;
   margin-inline: 0;
+  padding-inline: 0;
+}
+.editorial-split > .story-prose {
+  width: min(var(--text-w), 100%);
+  max-width: var(--text-w);
+  margin-inline: auto;
   padding-inline: 0;
 }
 
@@ -2969,9 +2992,9 @@ body > .story-prose,
 .chart-frame .map-svg-wrap { height: min(46vh, calc(100svh - 250px)); }
 
 #scrolly-phones .human-card {
-  width: 100%;
-  max-width: none;
-  margin-inline: 0;
+  width: min(var(--text-w), 100%);
+  max-width: var(--text-w);
+  margin-inline: auto;
 }
 
 .act { padding-inline: 0; }
@@ -2979,7 +3002,7 @@ body > .story-prose,
 .act > .story-prose {
   width: 100%;
   max-width: none;
-  padding-inline: var(--page-gutter);
+  padding-inline: 0;
   box-sizing: border-box;
 }
 .pull-quote { width: 100%; max-width: none; }

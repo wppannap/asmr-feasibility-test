@@ -112,8 +112,8 @@
     const w = pin.clientWidth;
     const h = pin.clientHeight;
     const narrow = w < 720;
-    const bedW = narrow ? 200 : Math.min(250, w * 0.54);
-    const bedH = bedW * (913 / 1024);
+    const bedW = narrow ? 220 : Math.min(460, w * 0.62);
+    const bedH = bedW * (768 / 1024);
     const pad = narrow ? 16 : 22;
     const cx = w / 2;
     const cy = h * 0.48;
