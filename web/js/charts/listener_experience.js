@@ -34,26 +34,49 @@ function formatBpm(value) {
 
 function slowingPulse() {
   const width = 640;
-  const height = 132;
-  const mid = 66;
-  const steps = 240;
-  let phase = 0;
+  const height = 176;
+  const mid = 88;
   const pts = [];
-  for (let i = 0; i <= steps; i += 1) {
-    const t = i / steps;
-    const x = 8 + t * (width - 28);
-    const freq = 8.4 - 6.9 * t;
-    phase += (freq * Math.PI * 2) / steps;
-    const amp = 5.5 + Math.pow(t, 0.9) * 36;
-    let y = mid + Math.sin(phase) * amp;
-    const settle = Math.min(1, Math.max(0, (t - 0.84) / 0.16));
-    if (settle > 0) y += (mid - y) * settle * settle;
-    pts.push([x, y]);
+  const push = (x, y) => pts.push([+x.toFixed(2), +y.toFixed(2)]);
+  const arch = (x0, x1, amp) => {
+    const n = 22;
+    for (let i = 0; i <= n; i += 1) {
+      const t = i / n;
+      push(x0 + (x1 - x0) * t, mid - Math.sin(Math.PI * t) * amp);
+    }
+  };
+
+  // 0–32%: four tall, narrow ECG spikes packed across the restless baseline.
+  for (let i = 0; i < 4; i += 1) {
+    const x = 18 + i * 47;
+    push(x, mid);
+    push(x + 4, mid - 8);
+    push(x + 8, mid - 64);
+    push(x + 12, mid + 46);
+    push(x + 16, mid);
   }
-  let d = "M " + pts[0][0].toFixed(2) + " " + pts[0][1].toFixed(2);
-  for (let i = 1; i < pts.length; i += 1) {
-    d += " L " + pts[i][0].toFixed(2) + " " + pts[i][1].toFixed(2);
+  push(206, mid);
+
+  // 32–65%: wider spacing, lower and rounder crests.
+  arch(214, 304, 30);
+  push(322, mid);
+  arch(322, 408, 20);
+
+  // 65–100%: one slow, low wave that settles onto the terminal dot.
+  const x0 = 414;
+  const x1 = width - 24;
+  const n = 36;
+  for (let i = 0; i <= n; i += 1) {
+    const t = i / n;
+    const amp = 15 * (1 - t * 0.45);
+    let y = mid + Math.sin(t * Math.PI * 1.25) * amp;
+    const settle = Math.min(1, Math.max(0, (t - 0.72) / 0.28));
+    y += (mid - y) * settle * settle;
+    push(x0 + (x1 - x0) * t, y);
   }
+
+  let d = "M " + pts[0][0] + " " + pts[0][1];
+  for (let i = 1; i < pts.length; i += 1) d += " L " + pts[i][0] + " " + pts[i][1];
   return { d, end: pts[pts.length - 1], width, height };
 }
 
@@ -81,9 +104,9 @@ function buildWave() {
   svg.appendChild(defs);
   svg.appendChild(svgEl("line", {
     x1: "8",
-    y1: "66",
+    y1: "88",
     x2: String(pulse.width - 16),
-    y2: "66",
+    y2: "88",
     stroke: "rgba(86, 194, 214, 0.18)",
     "stroke-width": "1",
   }));
@@ -91,9 +114,10 @@ function buildWave() {
     d: pulse.d,
     fill: "none",
     stroke: "#56c2d6",
-    "stroke-width": "2.25",
+    "stroke-width": "2.4",
     "stroke-linecap": "round",
-    "stroke-linejoin": "round",
+    "stroke-linejoin": "miter",
+    "stroke-miterlimit": "2.5",
     filter: "url(#lx-pulse-glow)",
   });
   svg.appendChild(path);
@@ -124,10 +148,17 @@ export function render(container) {
 
   const grid = el("div", { class: "lx-grid" });
   const body = el("article", { class: "lx-panel lx-panel--body" });
-  body.append(
-    el("p", { class: "lx-kicker" }, BODY_KICKER),
-    el("p", { class: "lx-metric" })
-  );
+  const head = el("div", { class: "lx-head" });
+  const heart = el("img", {
+    class: "lx-heart",
+    src: "img/heartbeat.png?v=20261212q",
+    alt: "",
+    width: "64",
+    height: "28",
+  });
+  heart.setAttribute("aria-hidden", "true");
+  head.append(el("p", { class: "lx-kicker" }, BODY_KICKER), heart);
+  body.append(head, el("p", { class: "lx-metric" }));
   const num = el("span", { class: "lx-num" }, "0.00");
   const unit = el("span", { class: "lx-unit" }, "bpm");
   body.querySelector(".lx-metric").append(num, unit);

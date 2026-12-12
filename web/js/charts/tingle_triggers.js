@@ -13,6 +13,7 @@ const ROWS = [
     value: 75,
     cat: "vocal",
     tone: "vocal",
+    src: "img/whisper-mic.png?v=20261212q",
   },
   {
     name: "Personal Attention",
@@ -20,6 +21,7 @@ const ROWS = [
     value: 69,
     cat: "vocal",
     tone: "care",
+    src: "img/personal-attention.png?v=20261212q",
   },
   {
     name: "Crisp Sounds",
@@ -27,6 +29,7 @@ const ROWS = [
     value: 64,
     cat: "object",
     tone: "object",
+    src: "img/crisp-brush.png?v=20261212q",
   },
 ];
 const TICKS = [25, 50, 75, 100];
@@ -64,10 +67,19 @@ export function render(container) {
     if (tick === 100) mark.style.transform = "translateX(-100%)";
     ticks.appendChild(mark);
   });
-  scale.append(el("span", { class: "tg-pad" }), ticks, el("span", { class: "tg-pad" }));
+  scale.append(
+    el("span", { class: "tg-pad" }),
+    el("span", { class: "tg-pad" }),
+    ticks,
+    el("span", { class: "tg-pad" })
+  );
 
   const rows = ROWS.map((item) => {
     const row = el("div", { class: "tg-row", "data-cat": item.cat });
+    const icon = el("div", { class: "tg-icon tg-icon--" + item.tone });
+    const img = el("img", { src: item.src, alt: "", width: "52", height: "52" });
+    img.setAttribute("aria-hidden", "true");
+    icon.appendChild(img);
     const copy = el("div", { class: "tg-copy" });
     copy.append(el("span", { class: "tg-name" }, item.name), el("span", { class: "tg-note" }, item.note));
     const track = el("div", { class: "tg-track" });
@@ -80,7 +92,7 @@ export function render(container) {
     bar.style.width = "0%";
     track.appendChild(bar);
     const num = el("span", { class: "tg-num tg-num--" + item.tone }, "0%");
-    row.append(copy, track, num);
+    row.append(icon, copy, track, num);
     row.addEventListener("pointerenter", () => {
       plot.classList.add("is-dim");
       plot.classList.remove("is-focus");
@@ -92,7 +104,7 @@ export function render(container) {
       plot.classList.remove("is-dim");
       row.classList.remove("is-hot");
     });
-    return { value: item.value, cat: item.cat, row, bar, num };
+    return { value: item.value, cat: item.cat, row, bar, num, icon };
   });
 
   keys.forEach((key) => {
@@ -133,7 +145,11 @@ export function render(container) {
     guides.forEach((node) => { node.style.opacity = "1"; });
     legend.style.opacity = "1";
     plot.classList.add("is-ready");
-    rows.forEach((item) => { item.row.style.opacity = ""; });
+    rows.forEach((item) => {
+      item.row.style.opacity = "";
+      item.icon.style.opacity = "";
+      item.icon.style.transform = "";
+    });
   }
 
   function play(gsap) {
@@ -149,6 +165,16 @@ export function render(container) {
         ease: "power2.out",
         onComplete() {
           gsap.set(item.row, { clearProps: "opacity,transform" });
+        },
+      });
+      gsap.fromTo(item.icon, { opacity: 0, scale: 0.88 }, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.95,
+        delay,
+        ease: "power2.out",
+        onComplete() {
+          gsap.set(item.icon, { clearProps: "opacity,transform" });
           if (index === rows.length - 1) plot.classList.add("is-ready");
         },
       });
@@ -173,6 +199,7 @@ export function render(container) {
   motion.gsap.set(legend, { opacity: 0 });
   motion.gsap.set(guides, { opacity: 0 });
   motion.gsap.set(rows.map((item) => item.row), { opacity: 0 });
+  motion.gsap.set(rows.map((item) => item.icon), { opacity: 0, scale: 0.88 });
   const armed = onSceneEnter(container, play);
   if (!armed) showFinal();
 }
