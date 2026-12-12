@@ -274,9 +274,6 @@ export function render(container) {
   const ctx = canvas.getContext("2d");
   const sparks = [];
   let litUntil = -1;
-  let audioHooked = false;
-  let restoreTo = 0.8;
-  let restoreRaf = 0;
 
   function paintBar(i, lit) {
     const bar = bars[i];
@@ -319,36 +316,6 @@ export function render(container) {
         }
       }
     }
-  }
-
-  function syncAudio(inView, e) {
-    const audio = document.getElementById("asmr-audio");
-    const btn = document.getElementById("asmr-play");
-    if (!audio || !btn) return;
-    const playing = btn.classList.contains("is-playing") && !audio.paused;
-    if (inView && playing) {
-      if (!audioHooked) {
-        audioHooked = true;
-        restoreTo = audio.volume > 0.05 ? audio.volume : 0.8;
-      }
-      audio.volume = 0.2 + 0.8 * clamp(e);
-      return;
-    }
-    if (!audioHooked) return;
-    audioHooked = false;
-    const start = audio.volume;
-    const target = restoreTo;
-    const t0 = performance.now();
-    cancelAnimationFrame(restoreRaf);
-    function step(now) {
-      if (audioHooked) return;
-      const k = Math.min(1, (now - t0) / 300);
-      if (btn.classList.contains("is-playing") && !audio.paused) {
-        audio.volume = start + (target - start) * k;
-      }
-      if (k < 1) restoreRaf = requestAnimationFrame(step);
-    }
-    restoreRaf = requestAnimationFrame(step);
   }
 
   function placeLeaders(p) {
@@ -456,10 +423,6 @@ export function render(container) {
     lightTo(p);
     placeLeaders(p);
     drawSparks(dt || 0.016, p, e);
-    const rect = track ? track.getBoundingClientRect() : container.getBoundingClientRect();
-    const vh = window.innerHeight || 1;
-    const inView = rect.top < vh * 0.92 && rect.bottom > vh * 0.08;
-    syncAudio(inView, e);
   }
 
   function progress() {
@@ -500,6 +463,5 @@ export function render(container) {
   container._fadeStop = () => {
     running = false;
     window.removeEventListener("resize", onResize);
-    cancelAnimationFrame(restoreRaf);
   };
 }

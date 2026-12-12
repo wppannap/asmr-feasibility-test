@@ -437,10 +437,10 @@ def check_bedroom_filter() -> list[tuple[str, bool, str]]:
 
 
 def check_hero_audio_control() -> list[tuple[str, bool, str]]:
-    """The hero play control is allowed. Chart sections stay button-free."""
+    """The opening clip has no play button. Chart sections stay button-free."""
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     buttons = re.findall(r"<button\b", html, flags=re.I)
-    hero = 'id="asmr-play"' in html and 'id="asmr-audio"' in html and "audio/asmr_sleep.mp3" in html
+    no_old = 'id="asmr-play"' not in html and "audio/asmr_sleep.mp3" not in html
     chart_bits = []
     for sid in ("scrolly-1", "scrolly-9", "scrolly-5", "scrolly-3"):
         part = html.split(f'id="{sid}"', 1)
@@ -450,9 +450,9 @@ def check_hero_audio_control() -> list[tuple[str, bool, str]]:
         chunk = part[1].split("</section>", 1)[0]
         if re.search(r"<button\b", chunk, flags=re.I):
             chart_bits.append(sid)
-    ok = len(buttons) == 1 and hero and not chart_bits
+    ok = len(buttons) == 0 and no_old and not chart_bits
     detail = f"buttons={len(buttons)}" + ("" if not chart_bits else f" chart_buttons={chart_bits}")
-    return [("hero audio control is the only button", ok, detail)]
+    return [("page has no html play button", ok, detail)]
 
 
 def check_no_noise_phrases_in_web() -> list[tuple[str, bool, str]]:
