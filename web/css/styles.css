@@ -3009,3 +3009,89 @@ body > .story-prose,
   width: 100%;
   height: 100%;
 }
+
+.open-unlock {
+  position: absolute;
+  left: 18px;
+  bottom: 3.4rem;
+  z-index: 6;
+  margin: 0;
+  max-width: 16rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.soundbath {
+  position: relative;
+  height: 220vh;
+  background: var(--bg);
+}
+
+.soundbath-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.soundbath-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.soundbath-title {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(var(--text-w), calc(100% - 48px));
+  margin: 0;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 8vw, 4rem);
+  line-height: 1.05;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.soundbath-hint,
+.soundbath-lock {
+  position: absolute;
+  left: 18px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.soundbath-hint { bottom: 16px; }
+.soundbath-lock { bottom: 36px; }
+.soundbath-hint.is-muted { color: var(--accent); }
+
+.soundbath-audio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.soundbath-debug {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0;
+}

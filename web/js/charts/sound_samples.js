@@ -47,8 +47,7 @@ function addBars(svg, heights) {
 }
 
 function pauseHero() {
-  const btn = document.getElementById("asmr-play");
-  if (btn && btn.classList.contains("is-playing")) btn.click();
+  document.dispatchEvent(new CustomEvent("soundbath-duck"));
 }
 
 export function render(container) {
