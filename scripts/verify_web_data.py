@@ -443,7 +443,7 @@ def check_hero_audio_control() -> list[tuple[str, bool, str]]:
     no_old = 'id="asmr-play"' not in html and "audio/asmr_sleep.mp3" not in html
     has_open = 'id="scrolly-open"' in html and "audio/asmr_open.mp3" in html
     chart_bits = []
-    for sid in ("scrolly-1", "scrolly-9", "scrolly-5", "scrolly-3", "scrolly-open"):
+    for sid in ("scrolly-1", "scrolly-9", "scrolly-5", "scrolly-open"):
         part = html.split(f'id="{sid}"', 1)
         if len(part) < 2:
             chart_bits.append(sid)

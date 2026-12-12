@@ -10,11 +10,8 @@ export const ENABLED_SECTIONS = [
   "scrolly-9",
   "scrolly-5",
   "scrolly-onset",
-  "scrolly-phones",
   "scrolly-bed",
   "scrolly-kit",
-  "scrolly-3",
-  "scrolly-west",
   "scrolly-gender",
 ];
 
@@ -38,7 +35,7 @@ export const SECTION_CHART_MODULES = {
   "scrolly-bed": "./charts/bedroom_heatmap.js?v=20261128k",
   "scrolly-kit": "./charts/asmr_toolkit_cloud.js?v=20261127t",
   "scrolly-west": "./charts/west_vs_east.js?v=20261127k",
-  "scrolly-gender": "./charts/gender_audience.js?v=20261128a",
+  "scrolly-gender": "./charts/gender_audience.js?v=20261212k",
 };
 
 /** Map caption notes (not hardcoded in HTML). */

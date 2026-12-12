@@ -8,7 +8,7 @@ import {
   MAP_CAPTION_NOTES,
   SECTION_CHART_MODULES,
   applySectionVisibility,
-} from "./sections.js?v=20261212i";
+} from "./sections.js?v=20261212k";
 
 /** Populated by loadChartModules() — sequential imports for enabled sections only. */
 const ChartModules = {};
@@ -1943,8 +1943,9 @@ function initExtraCharts() {
   }
 
   safeRender("scrolly-3", "creators", (mod) => {
-    if (!ytCreators) return;
-    chartApi.creatorsYt = mod.render(document.getElementById("chart-creators-yt"), {
+    const host = document.getElementById("chart-creators-yt");
+    if (!host || !ytCreators) return;
+    chartApi.creatorsYt = mod.render(host, {
       creators: ytCreators,
       caveatEl: document.getElementById("caveat-3"),
     });
@@ -1958,8 +1959,9 @@ function initExtraCharts() {
     });
   });
   safeRender("scrolly-5", "duration", (mod) => {
-    if (!ytDuration) return;
-    chartApi.durationYt = mod.render(document.getElementById("chart-duration-yt"), {
+    const host = document.getElementById("chart-duration-yt");
+    if (!host || !ytDuration) return;
+    chartApi.durationYt = mod.render(host, {
       duration: ytDuration,
       caveatEl: document.getElementById("caveat-5"),
     });
@@ -1999,8 +2001,9 @@ function initExtraCharts() {
     if (host) chartApi.genderAudience = mod.render(host);
   });
   safeRender("scrolly-9", "upload_clock", (mod) => {
-    if (!ytUpload) return;
-    chartApi.uploadClock = mod.render(document.getElementById("chart-upload-clock"), {
+    const host = document.getElementById("chart-upload-clock");
+    if (!host || !ytUpload) return;
+    chartApi.uploadClock = mod.render(host, {
       upload_clock: ytUpload,
       caveatEl: document.getElementById("caveat-9"),
     });

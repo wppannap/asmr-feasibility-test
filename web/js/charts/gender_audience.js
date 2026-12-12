@@ -5,7 +5,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const SUBS = "Male top median subs: 708K vs Female 652K";
 const GROUPS = [
   { id: "f", n: 68, label: "67.6% Female", note: SUBS },
-  { id: "m", n: 24, label: "23.9% Male, up from 6.7% in 2018", note: SUBS },
+  { id: "m", n: 24, label: "23.9% Male, up from 6.7% in 2019", note: SUBS },
   { id: "o", n: 8, label: "8.5% Other/Duo", note: SUBS },
 ];
 const ARCS = [
