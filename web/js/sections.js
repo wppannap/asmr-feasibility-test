@@ -7,6 +7,7 @@
 export const ENABLED_SECTIONS = [
   "top",
   "scrolly-1",
+  "scrolly-3",
   "scrolly-9",
   "scrolly-5",
   "scrolly-onset",
