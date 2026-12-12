@@ -27,7 +27,7 @@ const OPEN_TITLE = "ASMR · sleep";
   const AMBER = [244, 162, 89];
   const TEAL = [86, 194, 214];
   const WHITE = [236, 246, 248];
-  const TARGET = 0.85;
+  const TARGET = 2.55;
 
   let envelope = null;
   let duration = 90;
