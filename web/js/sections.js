@@ -30,7 +30,7 @@ export const ENABLED_DATA = {
 
 /** Chart module paths loaded only when the matching section id is enabled. */
 export const SECTION_CHART_MODULES = {
-  "scrolly-3": "./charts_yt/creators.js?v=20261128a",
+  "scrolly-3": "./charts_yt/creators.js?v=20261212f",
   "scrolly-5": "./charts_yt/duration.js?v=20261212b",
   "scrolly-9": "./charts_yt/upload_clock.js?v=20261212a",
   "scrolly-onset": "./charts/sleep_onset_wave.js?v=20261128g",

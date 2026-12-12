@@ -31,6 +31,31 @@ const STARS_PER_PX2 = 0.032;
 const COLLIDE_PAD = 28;
 const LABEL_GAP = 14;
 const RULE = "title_only";
+const COUNTRY_NAMES = {
+  US: "United States",
+  JP: "Japan",
+  TW: "Taiwan",
+  KR: "South Korea",
+  HK: "Hong Kong",
+  GB: "United Kingdom",
+  CA: "Canada",
+  IN: "India",
+  DE: "Germany",
+  ID: "Indonesia",
+};
+
+function countryName(code) {
+  const key = String(code || "").toUpperCase();
+  return COUNTRY_NAMES[key] || code;
+}
+
+function labelBox(text) {
+  const mobile = typeof window !== "undefined" && window.innerWidth < 700;
+  return {
+    w: Math.max(72, String(text).length * (mobile ? 6.5 : 7.5)),
+    h: mobile ? 16 : 18,
+  };
+}
 
 let ctx = null;
 let resizeBound = false;
@@ -301,27 +326,26 @@ function buildClusterStars(cx, cy, R, rand) {
 }
 
 function resolveLabelPositions(items, iw, ih) {
-  const x0 = iw * 0.22;
-  const x1 = iw * 0.78;
-  const y0 = ih * 0.22;
-  const y1 = ih * 0.78;
-  const lw = 58;
-  const lh = 14;
-  const labels = items.map((it) => ({
-    ...it,
-    lx: Math.max(x0 + 20, Math.min(x1 - 20, it.cx)),
-    ly: Math.max(y0 + 12, Math.min(y1 - 6, it.preferY)),
-  }));
+  const labels = items.map((it) => {
+    const box = labelBox(it.label);
+    const half = box.w / 2 + 8;
+    return {
+      ...it,
+      box,
+      lx: Math.max(half, Math.min(iw - half, it.cx)),
+      ly: Math.max(18, Math.min(ih - 10, it.preferY)),
+    };
+  });
 
-  for (let iter = 0; iter < 55; iter++) {
+  for (let iter = 0; iter < 70; iter++) {
     for (let i = 0; i < labels.length; i++) {
       for (let j = i + 1; j < labels.length; j++) {
         const a = labels[i];
         const b = labels[j];
         const dx = b.lx - a.lx;
         const dy = b.ly - a.ly;
-        const ox = lw - Math.abs(dx);
-        const oy = lh - Math.abs(dy);
+        const ox = (a.box.w + b.box.w) / 2 - Math.abs(dx);
+        const oy = (a.box.h + b.box.h) / 2 - Math.abs(dy);
         if (ox > 0 && oy > 0) {
           if (Math.abs(dy) >= Math.abs(dx)) {
             const s = (oy / 2) * 0.55 * (dy === 0 ? (i % 2 ? 1 : -1) : Math.sign(dy));
@@ -335,12 +359,13 @@ function resolveLabelPositions(items, iw, ih) {
         }
       }
       const it = labels[i];
-      it.lx = Math.max(x0 + 16, Math.min(x1 - 16, it.lx));
-      it.ly = Math.max(y0 + 12, Math.min(y1 - 4, it.ly));
+      const half = it.box.w / 2 + 8;
+      it.lx = Math.max(half, Math.min(iw - half, it.lx));
+      it.ly = Math.max(18, Math.min(ih - 10, it.ly));
       const mdx = it.lx - it.cx;
       const mdy = it.ly - it.cy;
       const md = Math.hypot(mdx, mdy);
-      const maxLeash = it.R + 34;
+      const maxLeash = it.R + 46;
       if (md > maxLeash) {
         it.lx = it.cx + (mdx / md) * maxLeash;
         it.ly = it.cy + (mdy / md) * maxLeash;
@@ -480,7 +505,8 @@ function draw() {
         .attr("filter", s.bright ? "url(#star-glow)" : null);
     });
 
-    const label = pct != null ? `${code} ${pct}%` : code;
+    const name = countryName(code);
+    const label = pct != null ? `${name} ${pct}%` : name;
 
     labelItems.push({
       cg,
@@ -490,7 +516,7 @@ function draw() {
       R,
       preferY: anchor.y + R * 0.78 + LABEL_GAP,
       tip:
-        `${row.country}: ${row.n_channels} channels, ${row.n_videos} videos` +
+        `${name}: ${row.n_channels} channels, ${row.n_videos} videos` +
         (pct != null ? `, top 5% share ${pct}%` : ""),
     });
     groups.push(cg);
@@ -526,8 +552,9 @@ function draw() {
     vy1 = Math.max(vy1, pad + anchor.y + anchor.R * 1.45);
   });
   placed.forEach((item) => {
-    vx0 = Math.min(vx0, pad + item.lx - 48);
-    vx1 = Math.max(vx1, pad + item.lx + 48);
+    const half = item.box.w / 2 + 10;
+    vx0 = Math.min(vx0, pad + item.lx - half);
+    vx1 = Math.max(vx1, pad + item.lx + half);
     vy0 = Math.min(vy0, pad + item.ly - 18);
     vy1 = Math.max(vy1, pad + item.ly + 10);
   });
