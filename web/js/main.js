@@ -8,7 +8,7 @@ import {
   MAP_CAPTION_NOTES,
   SECTION_CHART_MODULES,
   applySectionVisibility,
-} from "./sections.js?v=20261212n";
+} from "./sections.js?v=20261212p";
 
 /** Populated by loadChartModules() — sequential imports for enabled sections only. */
 const ChartModules = {};
@@ -2008,6 +2008,15 @@ function initExtraCharts() {
       caveatEl: document.getElementById("caveat-9"),
     });
   });
+  safeRender("scrolly-experience", "listener_experience", (mod) => {
+    const host = document.getElementById("chart-experience");
+    if (host) chartApi.listenerExperience = mod.render(host);
+  });
+  safeRender("scrolly-triggers", "tingle_triggers", (mod) => {
+    const host = document.getElementById("chart-triggers");
+    if (host) chartApi.tingleTriggers = mod.render(host);
+  });
+  if (window.ScrollTrigger) window.ScrollTrigger.refresh();
 }
 
   function initScrollama() {
