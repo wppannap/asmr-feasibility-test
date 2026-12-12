@@ -8,34 +8,76 @@
   const cue = document.getElementById("intro-cue");
   if (!root || !pin || !host || !fig) return;
 
-  const lines = [
-    "I'm so tired but I can't sleep.",
-    "I have an exam tomorrow, help 😭",
-    "Please let me fall asleep tonight.",
-    "I can't sleep without ASMR anymore.",
-    "This is the only thing that helps me sleep.",
-    "My mind won't stop thinking.",
-    "I'm so stressed. I just want to sleep.",
-    "It's 3 AM and I'm still awake...",
-    "One more video and I promise I'll sleep.",
-    "Anyone else can't sleep without listening to this?",
-    "Why is my brain loudest at 2 AM?",
-    "Just 10 more minutes of rain and whispering...",
-    "Counting sheep hasn't worked since 2016.",
+  const pool = [
+    "好睏，可是還是睡不著…",
     "Exhausted all day, wide awake the second I hit the pillow.",
-    "Tapping sounds are literally my lullaby now.",
+    "眠いのに、どうしても眠れない…",
+    "J’ai tellement sommeil, mais impossible de dormir…",
+    "너무 졸린데 잠이 안 와요…",
+    "Tengo muchísimo sueño, pero no puedo dormir…",
+    "說好十一點睡的，轉眼又天亮了。",
+    "Why is my brain loudest at 2 AM?",
+    "あと1本だけ見たら本当に寝る。",
+    "Todmüde, aber mein Kopf schaltet einfach nicht ab.",
+    "今すぐ寝ればあと5時間は寝られるのに…",
+    "Encore une vidéo et je dors, promis.",
+    "戴上耳機才能睡著...",
+    "Un video más y juro que me duermo.",
+    "지금 바로 자면 5시간 40분 잘 수 있는데…",
     "6 hours of sleep if I fall asleep right now...",
-    "5 hours and 42 minutes if I fall asleep right now...",
+    "Ho un sonno terribile, ma non riesco a chiudere occhio…",
+    "Pourquoi mon cerveau s’allume-t-il à 2h du matin ?",
+    "電気を消すと、急に考え事が止まらなくなる。",
+    "Com muito sono, mas a mente não para…",
+    "One more video and I promise I'll sleep.",
+    "불만 끄면 왜 이렇게 생각이 많아질까.",
+    "Si me duermo ya, alcanzo a dormir 6 horas…",
+    "再聽最後一條，聽完一定睡。",
     "Earphones in, world off.",
-    "Please brain, shut down.",
+    "明日も早いのに、もう午前3時。",
+    "Écouteurs mis, monde éteint.",
+    "내일 시험인데 큰일 났다.",
+    "Nur noch zehn Minuten Flüstern…",
+    "如果現在睡著，還能睡 5個半小時…",
+    "¿Por qué mi cabeza no se calla de noche?",
+    "Tapping sounds are literally my lullaby now.",
+    "イヤホンをつけると、やっと安心できる。",
+    "Cuffie nelle orecchie, mondo spento.",
+    "Merci de me tenir compagnie à 3h du matin.",
+    "이 영상이 이제 내 수면제야.",
+    "明天還要考試，救命。",
     "Why am I replaying a conversation from 2019?",
+    "Mañana tengo examen y son las 3 a. m.",
+    "囁き声がないと眠れなくなった。",
+    "Se eu dormir agora, ainda consigo 5 horas…",
+    "Plus que 5 heures avant le réveil…",
+    "謝謝你在凌晨三點陪著我。",
+    "Es ist 3 Uhr morgens und ich starre an die Decke.",
+    "딱 10분만 더 듣고 자야지…",
     "ASMR is doing more for my sleep than melatonin.",
+    "Solo diez minutos más de lluvia y susurros…",
+    "今日も深夜3時にここへ戻ってきた。",
+    "Solo altri cinque minuti e poi dormo.",
+    "白天累到不行，一躺下就清醒。",
+    "Les chuchotements sont la seule chose qui m’apaise.",
+    "새벽 3시, 나만 아직 안 자는 거 아니지?",
     "Everyone's asleep and I'm still staring at the ceiling.",
-    "Soft spoken voices are the only thing that calms me down.",
-    "Promised myself I'd sleep at 11. It's 3:14 AM.",
-    "Just let me drift off already...",
-    "Thank you for keeping me company at 3 AM.",
+    "Auriculares puestos, mundo apagado.",
+    "Obrigado por fazer companhia às 3 da manhã.",
   ];
+
+  function pick(list, count) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const swap = copy[i];
+      copy[i] = copy[j];
+      copy[j] = swap;
+    }
+    return copy.slice(0, count);
+  }
+
+  const lines = pick(pool, 25);
 
   const tiers = [0.65, 0.78, 0.88, 0.98];
   const nodes = lines.map((text, i) => {
