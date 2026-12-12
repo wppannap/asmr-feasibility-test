@@ -2229,11 +2229,45 @@ input[type="range"] {
   text-decoration-color: #f0ece3;
 }
 
+.story-mast {
+  width: min(var(--text-w), calc(100% - 32px));
+  max-width: var(--text-w);
+  margin: 4.2rem auto 0;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid #f4a259;
+}
+.story-mast h1 {
+  margin: 0;
+  color: #f0ece3;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.35rem, 4.8vw, 3.55rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+.story-dek {
+  margin: 0.8rem 0 0;
+  color: #98a4be;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.story-mast + .act { margin-top: 1.55rem; }
+.prologue-kicker {
+  margin: 0 0 1rem;
+  color: #f0ece3;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
 .act { width: min(var(--text-w), calc(100% - 32px)); max-width: var(--text-w); margin: 5.5rem auto 1.2rem; }
 .act-header {
-  margin-bottom: 1.7rem;
-  padding-bottom: 1.05rem;
-  border-bottom: 1px solid rgba(240, 236, 227, 0.16);
+  margin-bottom: 1.15rem;
+  padding: 1.05rem 0 0;
+  border-top: 2px solid #f4a259;
+  border-bottom: none;
 }
 .act-header .act-eyebrow {
   margin: 0 0 0.6rem;
@@ -2248,8 +2282,8 @@ input[type="range"] {
   margin: 0;
   color: #f0ece3;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2.05rem, 4.2vw, 3.25rem);
-  font-weight: 500;
+  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.12;
 }
