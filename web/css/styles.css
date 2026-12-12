@@ -2209,13 +2209,17 @@ input[type="range"] {
   width: 100%;
   margin: 0 0 0.4rem;
   padding: 0;
-  color: #e6e1d6;
+  color: #e6e8ec;
   font-family: var(--font-ui);
   font-size: clamp(1.04rem, 1.15vw, 1.16rem);
   line-height: 1.82;
 }
 .story-prose p { margin: 0 0 1.2rem; }
-.story-prose em { font-style: italic; }
+.story-prose em {
+  color: #f0ece3;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
 .story-prose a {
   color: #f0ece3;
   text-decoration-line: underline;
@@ -2230,44 +2234,47 @@ input[type="range"] {
 }
 
 .story-mast {
-  width: min(var(--text-w), calc(100% - 32px));
-  max-width: var(--text-w);
+  width: min(68ch, var(--text-w), calc(100% - 32px));
+  max-width: 68ch;
   margin: 4.2rem auto 0;
-  padding-bottom: 0.9rem;
-  border-bottom: 2px solid #f4a259;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid rgba(244, 162, 89, 0.55);
 }
 .story-mast h1 {
   margin: 0;
   color: #f0ece3;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2.35rem, 4.8vw, 3.55rem);
-  font-weight: 700;
+  font-size: clamp(2.05rem, 4.2vw, 3.25rem);
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.12;
 }
-.story-dek {
-  margin: 0.8rem 0 0;
-  color: #98a4be;
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  line-height: 1.45;
+.story-mast .title-kicker {
+  color: #f4a259;
 }
-.story-mast + .act { margin-top: 1.55rem; }
+.story-dek {
+  margin: 0.75rem 0 0;
+  color: #b8b2a6;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.55;
+}
+.story-mast + .act { margin-top: 1.7rem; }
 .prologue-kicker {
-  margin: 0 0 1rem;
-  color: #f0ece3;
+  margin: 0 0 1.15rem;
+  color: #f4a259;
   font-family: var(--font-ui);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 .act { width: min(var(--text-w), calc(100% - 32px)); max-width: var(--text-w); margin: 5.5rem auto 1.2rem; }
 .act-header {
-  margin-bottom: 1.15rem;
-  padding: 1.05rem 0 0;
-  border-top: 2px solid #f4a259;
-  border-bottom: none;
+  margin-bottom: 1.7rem;
+  padding-bottom: 1.05rem;
+  border-bottom: 1px solid rgba(240, 236, 227, 0.16);
 }
 .act-header .act-eyebrow {
   margin: 0 0 0.6rem;
@@ -2282,10 +2289,14 @@ input[type="range"] {
   margin: 0;
   color: #f0ece3;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
-  font-weight: 700;
+  font-size: clamp(2.05rem, 4.2vw, 3.25rem);
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.12;
+}
+.act-index {
+  color: #f4a259;
+  font-weight: 500;
 }
 .act-deck {
   margin: 0.75rem 0 0;
@@ -2297,11 +2308,18 @@ input[type="range"] {
 }
 .act-lead::first-letter {
   float: left;
-  margin: 0.08em 0.12em 0 0;
+  margin: 0.06em 0.12em 0 0;
   color: #f4a259;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 3.35rem;
   line-height: 0.78;
+}
+@media (max-width: 520px) {
+  .act-lead::first-letter {
+    font-size: 2.55rem;
+    line-height: 0.82;
+    margin-right: 0.1em;
+  }
 }
 
 .pull-quote {
@@ -2423,7 +2441,7 @@ input[type="range"] {
 }
 .sleep-tips-lead {
   margin: 0 0 1.25rem;
-  color: #e6e1d6;
+  color: #e6e8ec;
   font-size: clamp(1.04rem, 1.15vw, 1.16rem);
   line-height: 1.7;
 }
@@ -2448,7 +2466,7 @@ input[type="range"] {
 }
 .sleep-tip p {
   margin: 0;
-  color: #e6e1d6;
+  color: #e6e8ec;
   font-size: 1.02rem;
   line-height: 1.65;
 }
@@ -2844,12 +2862,19 @@ input[type="range"] {
 /* Text stays on one 800 measure. Figures break out to 1400. */
 .hero,
 .site-nav,
-.act,
-body > .story-prose,
-.sleep-tips-block,
 .src-block {
   width: min(var(--text-w), calc(100% - 32px));
   max-width: var(--text-w);
+  margin-inline: auto;
+  padding-inline: 0;
+  box-sizing: border-box;
+}
+.story-mast,
+.act,
+body > .story-prose,
+.sleep-tips-block {
+  width: min(68ch, var(--text-w), calc(100% - 32px));
+  max-width: 68ch;
   margin-inline: auto;
   padding-inline: 0;
   box-sizing: border-box;
