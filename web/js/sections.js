@@ -39,8 +39,8 @@ export const SECTION_CHART_MODULES = {
   "scrolly-kit": "./charts/asmr_toolkit_cloud.js?v=20261127t",
   "scrolly-west": "./charts/west_vs_east.js?v=20261127k",
   "scrolly-gender": "./charts/gender_audience.js?v=20261212k",
-  "scrolly-experience": "./charts/listener_experience.js?v=20261212q",
-  "scrolly-triggers": "./charts/tingle_triggers.js?v=20261212q",
+  "scrolly-experience": "./charts/listener_experience.js?v=20261212s",
+  "scrolly-triggers": "./charts/tingle_triggers.js?v=20261212r",
 };
 
 /** Map caption notes (not hardcoded in HTML). */
