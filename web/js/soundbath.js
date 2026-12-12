@@ -12,10 +12,8 @@ const OPEN_TITLE = "ASMR · sleep";
   const muteHint = document.getElementById("soundbath-hint");
   const sr = document.getElementById("soundbath-sr");
   const debugEl = document.getElementById("soundbath-debug");
-  const heroBrand = document.getElementById("hero-brand");
   if (!section || !stage || !canvas || !audio || !canvas.getContext) return;
 
-  if (heroBrand) heroBrand.textContent = OPEN_TITLE;
   if (title) title.textContent = OPEN_TITLE;
 
   const params = new URLSearchParams(window.location.search);

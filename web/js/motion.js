@@ -6,7 +6,7 @@
 
   const nodes = () =>
     document.querySelectorAll(
-      ".chart-frame, .hero > .hero-brand, .hero > .hero-line, .hero > .hero-waveform, .hero > .story-beat"
+      ".chart-frame, .hero > .story-beat"
     );
 
   function showAll() {
