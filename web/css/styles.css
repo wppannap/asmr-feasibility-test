@@ -2126,7 +2126,7 @@ input[type="range"] {
 
 .story-title {
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.1vw, 1.65rem);
+  font-size: clamp(1.15rem, 1.9vw, 1.48rem);
   font-weight: 560;
   letter-spacing: -0.03em;
   line-height: 1.18;
@@ -2384,7 +2384,7 @@ input[type="range"] {
   max-width: 100%;
   min-width: 0;
 }
-.editorial-split .story-title { font-size: clamp(1.25rem, 2.1vw, 1.65rem); }
+.editorial-split .story-title { font-size: clamp(1.15rem, 1.9vw, 1.48rem); }
 
 #scrolly-1,
 #scrolly-onset,
@@ -2952,7 +2952,7 @@ body > .story-prose,
 }
 .pin-head .story-title,
 .chart-frame .story-title {
-  font-size: clamp(1.25rem, 2.1vw, 1.65rem);
+  font-size: clamp(1.15rem, 1.9vw, 1.48rem);
   line-height: 1.18;
 }
 .onset-pin #onset-wave,
