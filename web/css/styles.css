@@ -3188,3 +3188,119 @@ body > .story-prose,
   font-size: 11px;
   letter-spacing: 0;
 }
+
+/* Chart stages. The creator nebula stays full-bleed and is not part of these tiers. */
+#scrolly-1 {
+  width: min(1060px, calc(100% - 40px));
+  max-width: 1060px;
+  margin-inline: auto;
+}
+#scrolly-9,
+#scrolly-onset {
+  width: min(1040px, calc(100% - 40px));
+  max-width: 1040px;
+  margin-inline: auto;
+}
+#scrolly-5 {
+  width: min(1000px, calc(100% - 40px));
+  max-width: 1000px;
+  margin-inline: auto;
+}
+#scrolly-bed {
+  width: min(880px, calc(100% - 40px));
+  max-width: 880px;
+  margin-inline: auto;
+}
+#scrolly-kit {
+  width: min(840px, calc(100% - 40px));
+  max-width: 840px;
+  margin-inline: auto;
+}
+#scrolly-gender {
+  width: min(940px, calc(100% - 40px));
+  max-width: 940px;
+  margin-inline: auto;
+  padding-bottom: 2.75rem;
+}
+#scrolly-1 .story-title,
+#scrolly-1 .story-key,
+#scrolly-1 .story-kpis,
+#scrolly-9 .story-title,
+#scrolly-9 .story-key,
+#scrolly-5 .story-title,
+#scrolly-5 .story-key,
+#scrolly-onset .pin-head,
+#scrolly-onset .story-title,
+#scrolly-bed .pin-head,
+#scrolly-bed .story-title,
+#scrolly-bed .story-key,
+#scrolly-kit .pin-head,
+#scrolly-kit .story-title,
+#scrolly-gender .story-title,
+#scrolly-gender .story-key {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  align-self: stretch;
+  text-align: left;
+}
+#scrolly-1 .chart-frame .map-svg-wrap {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 16 / 10;
+}
+#scrolly-1 .chart-frame .map-svg-wrap svg {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+#scrolly-onset .onset-pin {
+  height: 72vh;
+  max-height: 74vh;
+}
+#scrolly-onset #onset-wave {
+  width: 100%;
+  max-width: 100%;
+}
+#scrolly-bed .bed-pin {
+  padding-inline: 22px;
+}
+#scrolly-bed .nw-svg {
+  overflow: visible;
+}
+#scrolly-kit .kit-pin .chart-root,
+#scrolly-kit .kit-pin .moon-stage {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  height: min(500px, 62vh);
+  max-height: 520px;
+  width: 100%;
+  max-width: 840px;
+}
+@media (max-width: 767px) {
+  #scrolly-1,
+  #scrolly-9,
+  #scrolly-5,
+  #scrolly-onset,
+  #scrolly-bed,
+  #scrolly-kit,
+  #scrolly-gender {
+    width: calc(100% - 40px);
+    max-width: none;
+    margin-inline: auto;
+  }
+  #scrolly-onset .onset-pin {
+    height: auto;
+    max-height: none;
+    min-height: 70vh;
+  }
+  #scrolly-kit .kit-pin .chart-root,
+  #scrolly-kit .kit-pin .moon-stage {
+    height: min(420px, 58vh);
+    max-height: none;
+    max-width: none;
+  }
+}
