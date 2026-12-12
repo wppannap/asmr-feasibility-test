@@ -12,6 +12,14 @@
   --figure-w: 1400px;
   --page-max: var(--text-w);
   --page-gutter: clamp(16px, 3vw, 32px);
+  --space-para: 1.35rem;
+  --space-prose-chart: 4rem;
+  --space-chart-chart: 5.5rem;
+  --space-act-top: 6.5rem;
+  --space-act-lead: 2rem;
+  --space-title-sub: 0.5rem;
+  --space-head-graphic: 1.35rem;
+  --space-graphic-cap: 14px;
 }
 
 *,
@@ -3618,4 +3626,87 @@ body > .story-prose,
   .tg-row,
   .tg-key,
   .lx-meter.is-lit .lx-tick.is-on { transition: none; }
+}
+
+/* One vertical rhythm. Horizontal sizes stay on the rules above. */
+.story-prose { margin-bottom: 0; }
+.story-prose p { margin: 0 0 var(--space-para); }
+.story-prose p:last-child { margin-bottom: 0; }
+
+#prologue { margin-bottom: 0; }
+#act-1,
+#act-2,
+#act-3,
+#act-4 {
+  margin-top: var(--space-act-top);
+  margin-bottom: 0;
+}
+.act-header { margin-bottom: var(--space-act-lead); }
+
+.story-scene.scrolly {
+  margin-top: var(--space-prose-chart);
+  margin-bottom: var(--space-prose-chart);
+  padding-block: 0;
+  gap: 0;
+}
+.story-scene.scrolly + .story-scene.scrolly {
+  margin-top: var(--space-chart-chart);
+}
+#scrolly-3.story-scene.scrolly {
+  margin-top: var(--space-chart-chart);
+  margin-bottom: var(--space-prose-chart);
+}
+#scrolly-gender { padding-bottom: 0; }
+
+.story-title + .story-key,
+.story-title + .story-kpis,
+.story-kpis + .story-key {
+  margin-top: var(--space-title-sub);
+}
+.chart-frame .story-graphic,
+.story-scene .story-graphic,
+.story-scene .stage {
+  margin-top: var(--space-head-graphic);
+  margin-bottom: 0;
+}
+.pin-head { margin-bottom: var(--space-head-graphic); }
+
+#scrolly-bed .bed-pin,
+#scrolly-kit .kit-pin {
+  height: auto;
+  max-height: none;
+  justify-content: flex-start;
+  overflow: visible;
+  padding-block: 0;
+}
+#scrolly-bed .bed-pin .chart-root,
+#scrolly-bed .bed-pin .nw-stage {
+  flex: 0 0 auto;
+  height: auto;
+}
+#scrolly-bed .nw-svg {
+  height: auto;
+  max-height: none;
+  aspect-ratio: 1100 / 574;
+}
+#scrolly-bed .src-cap,
+#scrolly-kit .src-cap {
+  width: 100%;
+  max-width: none;
+  margin: var(--space-graphic-cap) 0 0;
+}
+#scrolly-kit .src-cap { margin-top: 0; }
+
+.sleep-tips-block {
+  margin-top: var(--space-prose-chart);
+  margin-bottom: var(--space-prose-chart);
+}
+.src-block { margin-top: 0; }
+
+@media (max-width: 767px) {
+  :root {
+    --space-prose-chart: 44px;
+    --space-chart-chart: 56px;
+    --space-act-top: 68px;
+  }
 }

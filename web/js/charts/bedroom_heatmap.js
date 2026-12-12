@@ -73,7 +73,7 @@ export async function render(container) {
 
   const svg = el("svg", {
     class: "nw-svg",
-    viewBox: "0 0 1100 760",
+    viewBox: "0 0 1100 574",
     preserveAspectRatio: "xMidYMid meet",
     role: "img",
     "aria-label": "Twenty ASMR videos as light panes. Amber is warm, cyan is cool, and the glow follows brightness.",
