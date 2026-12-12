@@ -8,8 +8,18 @@ const RULES = [
   { id: "strict", label: "strict" },
   { id: "title_only", label: "title_only" },
 ];
-/** Display order top → bottom. */
+/** Display order top → bottom. Data keys stay ISO codes; labels are full names. */
 const REGIONS = ["JP", "KR", "TW", "HK"];
+const REGION_NAMES = {
+  JP: "Japan",
+  KR: "South Korea",
+  TW: "Taiwan",
+  HK: "Hong Kong",
+};
+
+function regionName(code) {
+  return REGION_NAMES[code] || code;
+}
 
 /**
  * Shared X axis centered on midnight:
@@ -57,7 +67,7 @@ function tableRows() {
     rows: ctx.rows
       .filter((r) => r.rule === ctx.rule)
       .map((r) => [
-        r.region,
+        regionName(r.region),
         r.script_group,
         r.n_ch_sleep,
         r.n_ch_not,
@@ -160,7 +170,7 @@ function draw() {
   const w = Math.max(300, mount.clientWidth || 640);
   const mobile = w < 520;
   // Extra top margin so sun/moon sit clearly above the sky strip
-  const margin = { top: 44, right: mobile ? 108 : 128, bottom: 40, left: mobile ? 40 : 48 };
+  const margin = { top: 44, right: mobile ? 108 : 128, bottom: 40, left: mobile ? 96 : 108 };
   const stripH = mobile ? 78 : 94;
   const gap = 12;
   const n = REGIONS.length;
@@ -439,10 +449,10 @@ function draw() {
       .attr("y", stripH / 2)
       .attr("text-anchor", "end")
       .attr("dominant-baseline", "middle")
-      .attr("font-size", 12)
+      .attr("font-size", mobile ? 11 : 13)
       .attr("font-family", "Georgia, serif")
       .attr("fill", c.ink)
-      .text(region);
+      .text(regionName(region));
   });
 
   const cursor = g
