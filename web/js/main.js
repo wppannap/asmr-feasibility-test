@@ -8,7 +8,7 @@ import {
   MAP_CAPTION_NOTES,
   SECTION_CHART_MODULES,
   applySectionVisibility,
-} from "./sections.js?v=20261212t";
+} from "./sections.js?v=20261213c";
 
 /** Populated by loadChartModules() — sequential imports for enabled sections only. */
 const ChartModules = {};
@@ -1188,8 +1188,8 @@ async function loadAll() {
           ? `${formatNum(d.labelPct, 0)}`
           : `${d.labelPct >= 0 ? "+" : ""}${d.labelPct.toFixed(0)}%`;
       const text = `${d.iso3} ${pct}`;
-      const approxW = text.length * 5.2;
-      const approxH = 11;
+      const approxW = text.length * 6.4;
+      const approxH = 13;
       const preferLeft = d.x > map.width * 0.72; // right-edge countries label inward
       const candidates = preferLeft ? candidatesLeft : candidatesRight;
 
@@ -1231,7 +1231,7 @@ async function loadAll() {
         .attr("x", chosen.dx)
         .attr("y", chosen.dy)
         .attr("text-anchor", chosen.endAnchor ? "end" : "start")
-        .attr("font-size", 9)
+        .attr("font-size", 11)
         .attr("font-variant-numeric", "tabular-nums")
         .attr("font-weight", 500)
         .attr("fill", c.ink)

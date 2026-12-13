@@ -30,12 +30,12 @@ export const ENABLED_DATA = {
 
 /** Chart module paths loaded only when the matching section id is enabled. */
 export const SECTION_CHART_MODULES = {
-  "scrolly-3": "./charts_yt/creators.js?v=20261212f",
-  "scrolly-5": "./charts_yt/duration.js?v=20261212b",
-  "scrolly-9": "./charts_yt/upload_clock.js?v=20261212a",
+  "scrolly-3": "./charts_yt/creators.js?v=20261213c",
+  "scrolly-5": "./charts_yt/duration.js?v=20261213c",
+  "scrolly-9": "./charts_yt/upload_clock.js?v=20261213c",
   "scrolly-onset": "./charts/sleep_onset_wave.js?v=20261212h",
   "scrolly-phones": "./charts/sound_samples.js?v=20261212i",
-  "scrolly-bed": "./charts/bedroom_heatmap.js?v=20261212t",
+  "scrolly-bed": "./charts/bedroom_heatmap.js?v=20261213c",
   "scrolly-kit": "./charts/asmr_toolkit_cloud.js?v=20261127t",
   "scrolly-west": "./charts/west_vs_east.js?v=20261127k",
   "scrolly-gender": "./charts/gender_audience.js?v=20261212k",

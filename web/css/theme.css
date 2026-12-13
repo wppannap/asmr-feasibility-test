@@ -25,7 +25,16 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
-  --measure: 62ch;
+  --measure: 44rem;
+  --type-prose: clamp(1.0625rem, 1.15vw, 1.2rem);
+  --type-prose-lh: 1.78;
+  --type-prose-w: 44rem;
+  --type-hero: clamp(2.45rem, 4.2vw, 3.4rem);
+  --type-act: clamp(1.9rem, 2.9vw, 2.45rem);
+  --type-chart: clamp(1.42rem, 2.1vw, 1.75rem);
+  --type-sub: clamp(0.95rem, 1.02vw, 1.0625rem);
+  --type-caption: 0.9rem;
+  --type-tips: clamp(0.98rem, 1.05vw, 1.08rem);
   --radius: 2px;
   --rail: 2.5rem;
 }

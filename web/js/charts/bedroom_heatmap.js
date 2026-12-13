@@ -194,7 +194,7 @@ export async function render(container) {
       x: 8,
       y: 13,
       fill: "#ffffff",
-      "font-size": "9",
+      "font-size": "11",
       "fill-opacity": "0.45",
     });
     code.textContent = row.code;

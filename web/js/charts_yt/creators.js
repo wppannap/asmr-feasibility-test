@@ -52,8 +52,8 @@ function countryName(code) {
 function labelBox(text) {
   const mobile = typeof window !== "undefined" && window.innerWidth < 700;
   return {
-    w: Math.max(72, String(text).length * (mobile ? 6.5 : 7.5)),
-    h: mobile ? 16 : 18,
+    w: Math.max(84, String(text).length * (mobile ? 7.2 : 8.4)),
+    h: mobile ? 18 : 20,
   };
 }
 
@@ -203,30 +203,38 @@ function canvasFor(rows, mobile) {
 }
 
 /**
- * Jittered Halton scatter across full dark core [0.22–0.78], then forceCollide.
+ * Jittered Halton scatter across the full stage (8–92% × 14–88%), then collide.
+ * Radii keep area ∝ top-5% share, scaled down together so halos and labels fit.
  */
 function placeClusters(rows, iw, ih) {
-  const rand = mulberry32(hashSeed(`cluster-halton-${RULE}-${rows.length}-v2`));
-  const x0 = iw * 0.22;
-  const x1 = iw * 0.78;
-  const y0 = ih * 0.22;
-  const y1 = ih * 0.78;
+  const rand = mulberry32(hashSeed(`cluster-halton-${RULE}-${rows.length}-v3`));
+  const x0 = iw * 0.08;
+  const x1 = iw * 0.92;
+  const y0 = ih * 0.14;
+  const y1 = ih * 0.88;
+  const boxW = Math.max(80, x1 - x0);
+  const boxH = Math.max(80, y1 - y0);
+  const base = rows.map((r) => clusterRadius(r));
+  const sumArea = base.reduce((s, R) => s + Math.PI * (R + COLLIDE_PAD + 16) ** 2, 0);
+  const budget = boxW * boxH * 0.42;
+  const scale = Math.min(1, Math.sqrt(budget / Math.max(1, sumArea)));
 
   const nodes = rows.map((r, i) => {
-    const R = clusterRadius(r);
-    // Halton bases 2 & 3; skip index 0; light jitter so it stays organic
+    const R = clusterRadius(r) * scale;
     const hx = halton(i + 1, 2);
     const hy = halton(i + 1, 3);
-    let x = x0 + hx * (x1 - x0) + (rand() - 0.5) * iw * 0.05;
-    let y = y0 + hy * (y1 - y0) + (rand() - 0.5) * ih * 0.05;
+    const x = x0 + hx * (x1 - x0) + (rand() - 0.5) * iw * 0.028;
+    const y = y0 + hy * (y1 - y0) + (rand() - 0.5) * ih * 0.024;
     return { row: r, x, y, R };
   });
 
   function clamp() {
     nodes.forEach((d) => {
-      const m = d.R * 0.4 + 10;
-      d.x = Math.max(x0 + m, Math.min(x1 - m, d.x));
-      d.y = Math.max(y0 + m, Math.min(y1 - m, d.y));
+      const mx = d.R * 1.22 + 18;
+      const top = d.R * 1.26 + 12;
+      const bot = d.R * 0.9 + 30;
+      d.x = Math.max(mx, Math.min(iw - mx, d.x));
+      d.y = Math.max(top, Math.min(ih - bot, d.y));
     });
   }
 
@@ -269,6 +277,27 @@ function placeClusters(rows, iw, ih) {
     sim.tick();
     clamp();
   }
+  separate();
+  clamp();
+
+  const xs = nodes.map((d) => d.x);
+  const ys = nodes.map((d) => d.y);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const tx0 = iw * 0.12;
+  const tx1 = iw * 0.88;
+  const ty0 = ih * 0.18;
+  const ty1 = ih * 0.82;
+  nodes.forEach((d) => {
+    const u = maxX === minX ? 0.5 : (d.x - minX) / (maxX - minX);
+    const v = maxY === minY ? 0.5 : (d.y - minY) / (maxY - minY);
+    const uu = Math.max(0, Math.min(1, u + 0.03 * Math.sin(u * Math.PI * 2)));
+    const vv = Math.max(0, Math.min(1, v + 0.03 * Math.cos(v * Math.PI * 2)));
+    d.x = tx0 + uu * (tx1 - tx0);
+    d.y = ty0 + vv * (ty1 - ty0);
+  });
   separate();
   clamp();
 
@@ -372,26 +401,44 @@ function resolveLabelPositions(items, iw, ih) {
       }
     }
   }
+  labels.forEach((it) => {
+    const half = it.box.w / 2 + 8;
+    it.lx = Math.max(half, Math.min(iw - half, it.lx));
+    it.ly = Math.max(18, Math.min(ih - 8, it.ly));
+  });
   return labels;
 }
 
 function draw() {
   const mount = ctx.mount;
-  clear(mount);
   const rows = visualRows();
   const mobile = (typeof window !== "undefined" ? window.innerWidth : 1000) < 700;
-  const { w, h } = canvasFor(rows, mobile);
-  const pad = 12;
+  const rect = mount.getBoundingClientRect();
+  if ((rect.width < 40 || rect.height < 40) && !mount._stageWait) {
+    mount._stageWait = true;
+    requestAnimationFrame(() => {
+      mount._stageWait = false;
+      if (ctx?.mount) draw();
+    });
+    return;
+  }
+  clear(mount);
+  const fallback = canvasFor(rows, mobile);
+  const w = rect.width >= 40 ? Math.round(rect.width) : fallback.w;
+  const h = rect.height >= 40 ? Math.round(rect.height) : fallback.h;
+  const pad = 8;
 
   const svg = d3
     .select(mount)
     .append("svg")
     .attr("class", "creators-starfield")
     .attr("viewBox", `0 0 ${w} ${h}`)
+    .attr("preserveAspectRatio", "xMidYMid meet")
     .attr("width", "100%")
+    .attr("height", "100%")
     .attr("role", "img")
     .attr("aria-label", "Deep-night star-cluster density field by declared country")
-    .style("overflow", "visible")
+    .style("overflow", "hidden")
     .style("display", "block");
 
   const defs = svg.append("defs");
@@ -422,21 +469,16 @@ function draw() {
   const g = sky.append("g").attr("transform", `translate(${pad},${pad})`);
   const iw = w - pad * 2;
   const ih = h - pad * 2;
-  const cx0 = iw * 0.5;
-  const cy0 = ih * 0.48;
-  const solidR = Math.min(iw, ih) * 0.66;
 
   const field = g.append("g").attr("class", "field-stars").attr("pointer-events", "none");
   const fieldRand = mulberry32(0xc0ffee ^ hashSeed(RULE));
-  let drawn = 0;
-  let tries = 0;
-  while (drawn < 1200 && tries < 6000) {
-    tries++;
+  for (let i = 0; i < 1200; i++) {
     const fx = fieldRand() * iw;
     const fy = fieldRand() * ih;
-    const dist = Math.hypot(fx - cx0, fy - cy0) / solidR;
-    const fade = dist < 0.95 ? 1 : dist > 1.45 ? 0 : 1 - (dist - 0.95) / 0.5;
-    if (fade < 0.05) continue;
+    const nx = Math.abs(fx - iw * 0.5) / (iw * 0.5);
+    const ny = Math.abs(fy - ih * 0.5) / (ih * 0.5);
+    const edge = Math.max(nx, ny);
+    const fade = edge < 0.82 ? 1 : 1 - Math.min(0.4, (edge - 0.82) * 0.85);
     field
       .append("circle")
       .attr("class", "field-star")
@@ -445,7 +487,6 @@ function draw() {
       .attr("r", 0.5 + fieldRand() * 0.85)
       .attr("fill", "#f4f1ea")
       .attr("opacity", (0.32 + fieldRand() * 0.4) * fade);
-    drawn++;
   }
 
   const anchors = placeClusters(rows, iw, ih);
@@ -530,7 +571,7 @@ function draw() {
       .attr("x", item.lx)
       .attr("y", item.ly)
       .attr("text-anchor", "middle")
-      .attr("font-size", mobile ? 12 : 14)
+      .attr("font-size", mobile ? 13 : 15)
       .attr("font-family", 'Georgia, "Times New Roman", serif')
       .attr("letter-spacing", "0.03em")
       .attr("fill", "#f7f4ee")
@@ -539,30 +580,6 @@ function draw() {
       .text(item.label);
     item.cg.append("title").text(item.tip);
   });
-
-  const crop = 36;
-  let vx0 = w;
-  let vy0 = h;
-  let vx1 = 0;
-  let vy1 = 0;
-  anchors.forEach((anchor) => {
-    vx0 = Math.min(vx0, pad + anchor.x - anchor.R * 1.28);
-    vy0 = Math.min(vy0, pad + anchor.y - anchor.R * 1.28);
-    vx1 = Math.max(vx1, pad + anchor.x + anchor.R * 1.28);
-    vy1 = Math.max(vy1, pad + anchor.y + anchor.R * 1.45);
-  });
-  placed.forEach((item) => {
-    const half = item.box.w / 2 + 10;
-    vx0 = Math.min(vx0, pad + item.lx - half);
-    vx1 = Math.max(vx1, pad + item.lx + half);
-    vy0 = Math.min(vy0, pad + item.ly - 18);
-    vy1 = Math.max(vy1, pad + item.ly + 10);
-  });
-  vx0 = Math.max(0, vx0 - crop);
-  vy0 = Math.max(0, vy0 - crop);
-  vx1 = Math.min(w, vx1 + crop);
-  vy1 = Math.min(h, vy1 + crop);
-  svg.attr("viewBox", `${vx0.toFixed(1)} ${vy0.toFixed(1)} ${(vx1 - vx0).toFixed(1)} ${(vy1 - vy0).toFixed(1)}`);
 
   function setFocus(active) {
     groups.forEach((cg) => {
