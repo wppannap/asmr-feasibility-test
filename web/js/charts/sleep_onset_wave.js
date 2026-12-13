@@ -1,8 +1,43 @@
-/* The Fade-Out — mirrored editor waveform. Scroll and pointer only. No buttons. */
+/* The Fade-Out — mirrored editor waveform, with one preview clip per prop. */
+const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.1 2.3v7.4L9.6 6z" fill="currentColor"></path></svg>';
+const PAUSE_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.1 2.2h1.7v7.6H3.1zm4.1 0h1.7v7.6H7.2z" fill="currentColor"></path></svg>';
 const PROPS = [
-  { name: "Earpick", caption: "Bamboo earpick", at: 0.16, img: "img/props/stage1_props.jpg?v=20261127c", alt: "Bamboo earpick beside a glowing picking pad", x: "7%", y: "10%" },
-  { name: "Brush", caption: "Brush and sponge", at: 0.5, img: "img/props/stage2_props.jpg?v=20261127c", alt: "Fluffy makeup brush beside a soft foam sponge", x: "38%", y: "68%" },
-  { name: "Whisper", caption: "Snow mic whisper", at: 0.82, img: "img/props/stage3_props.jpg?v=20261127c", alt: "A bag of snow beads beside a microphone with a fluffy windscreen", x: "72%", y: "16%" },
+  {
+    name: "Earpick",
+    caption: "Bamboo earpick",
+    at: 0.16,
+    anchor: 0.16,
+    lift: 228,
+    zone: [0, 0.3],
+    audio: "audio/stage1_earpick.mp3",
+    accent: "#f4a259",
+    img: "img/props/stage1_props.jpg?v=20261127c",
+    alt: "Bamboo earpick beside a glowing picking pad",
+  },
+  {
+    name: "Brush",
+    caption: "Brush and sponge",
+    at: 0.5,
+    anchor: 0.5,
+    lift: 196,
+    zone: [0.3, 0.7],
+    audio: "audio/stage2_brush.mp3",
+    accent: "#e87a64",
+    img: "img/props/stage2_props.jpg?v=20261127c",
+    alt: "Fluffy makeup brush beside a soft foam sponge",
+  },
+  {
+    name: "Whisper",
+    caption: "Snow mic whisper",
+    at: 0.82,
+    anchor: 0.74,
+    lift: 262,
+    zone: [0.7, 1],
+    audio: "audio/stage3_snow_whisper.mp3",
+    accent: "#56c2d6",
+    img: "img/props/stage3_props.jpg?v=20261127c",
+    alt: "A bag of snow beads beside a microphone with a fluffy windscreen",
+  },
 ];
 
 const SEGMENTS = [
@@ -91,7 +126,7 @@ export function render(container) {
   canvas.setAttribute("aria-hidden", "true");
   const svg = svgEl("svg", {
     class: "fx-wave",
-    viewBox: "0 0 1200 640",
+    viewBox: "0 0 1200 720",
     preserveAspectRatio: "xMidYMin meet",
     role: "img",
     "aria-label": "Sensory stimulation over the video timeline, high on the left and fading toward sleep on the right",
@@ -99,16 +134,17 @@ export function render(container) {
   const leaders = svgEl("svg", { class: "fx-leaders", "aria-hidden": "true" });
 
   const VB_W = 1200;
-  const MID = 348;
-  const LEFT = 92;
-  const RIGHT = 1152;
+  const VB_H = 720;
+  const MID = 430;
+  const LEFT = 108;
+  const RIGHT = 1136;
 
   const vu = svgEl("g", { class: "fx-vu" });
   const vuSegs = [];
   for (let i = 0; i < 10; i += 1) {
     const seg = svgEl("rect", {
       x: 64,
-      y: MID - 120 + (9 - i) * 16,
+      y: MID - 108 + (9 - i) * 16,
       width: 10,
       height: 11,
       rx: 2,
@@ -155,7 +191,7 @@ export function render(container) {
   svg.appendChild(breath);
 
   const playhead = svgEl("line", {
-    x1: LEFT, x2: LEFT, y1: 190, y2: 510,
+    x1: LEFT, x2: LEFT, y1: MID - 168, y2: MID + 150,
     stroke: "#f4a259", "stroke-width": "1.4", "stroke-linecap": "round",
   });
   svg.appendChild(playhead);
@@ -168,17 +204,44 @@ export function render(container) {
   svg.appendChild(knob);
 
   const propEls = PROPS.map((prop) => {
+    const x0 = LEFT + prop.zone[0] * (RIGHT - LEFT);
+    const x1 = LEFT + prop.zone[1] * (RIGHT - LEFT);
+    const zone = svgEl("rect", {
+      class: "fx-zone",
+      x: x0.toFixed(1),
+      y: (MID - 170).toFixed(1),
+      width: (x1 - x0).toFixed(1),
+      height: "340",
+      fill: prop.accent,
+      "fill-opacity": "0.1",
+      opacity: "0",
+    });
+    svg.insertBefore(zone, svg.firstChild);
+
     const el = document.createElement("figure");
     el.className = "fx-prop";
-    el.style.left = prop.x;
-    el.style.top = prop.y;
+    el.style.color = prop.accent;
     const img = document.createElement("img");
     img.src = prop.img;
     img.alt = prop.alt;
+    const row = document.createElement("div");
+    row.className = "fx-prop-row";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "fx-play";
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", "Play " + prop.caption);
+    btn.innerHTML = PLAY_ICON;
     const cap = document.createElement("figcaption");
     cap.textContent = prop.caption;
-    el.append(img, cap);
-    return { ...prop, el, img };
+    row.append(btn, cap);
+    const note = document.createElement("p");
+    note.className = "fx-prop-note";
+    note.setAttribute("aria-live", "polite");
+    const media = document.createElement("audio");
+    media.preload = "none";
+    el.append(img, row, note, media);
+    return { ...prop, el, img, btn, note, media, zone };
   });
 
   const table = document.createElement("table");
@@ -207,11 +270,11 @@ export function render(container) {
 
   const axis = svgEl("g", { class: "fx-axes", "aria-hidden": "true" });
   axis.appendChild(svgEl("line", {
-    x1: "48", y1: "196", x2: "48", y2: "508",
+    x1: "56", y1: String(MID - 168), x2: "56", y2: String(MID + 148),
     stroke: "#98a4be", "stroke-width": "1.15", "stroke-linecap": "round",
   }));
   axis.appendChild(svgEl("path", {
-    d: "M48 176 L56 198 L40 198 Z",
+    d: "M56 " + (MID - 188) + " L64 " + (MID - 166) + " L48 " + (MID - 166) + " Z",
     fill: "#98a4be",
   }));
   function axisText(text, attrs) {
@@ -223,15 +286,15 @@ export function render(container) {
     return node;
   }
   axis.appendChild(axisText("High Sensory Intensity", {
-    x: "16", y: "250", "text-anchor": "middle", "font-size": "15",
-    transform: "rotate(-90 16 250)",
+    x: "22", y: String(MID - 78), "text-anchor": "middle", "font-size": "15",
+    transform: "rotate(-90 22 " + (MID - 78) + ")",
   }));
   axis.appendChild(axisText("Low Intensity", {
-    x: "16", y: "445", "text-anchor": "middle", "font-size": "15",
-    transform: "rotate(-90 16 445)",
+    x: "22", y: String(MID + 96), "text-anchor": "middle", "font-size": "15",
+    transform: "rotate(-90 22 " + (MID + 96) + ")",
   }));
   const span = RIGHT - LEFT;
-  const baseY = 528;
+  const baseY = 602;
   axis.appendChild(svgEl("line", {
     x1: String(LEFT), y1: String(baseY), x2: String(RIGHT - 16), y2: String(baseY),
     stroke: "#98a4be", "stroke-width": "1.15", "stroke-linecap": "round",
@@ -268,6 +331,84 @@ export function render(container) {
     x: (LEFT + span / 2).toFixed(1), y: baseY + 68, "text-anchor": "middle", "font-size": "15",
   }));
   svg.appendChild(axis);
+
+  let activeProp = null;
+
+  function paintControl(prop, playing) {
+    prop.btn.setAttribute("aria-pressed", playing ? "true" : "false");
+    prop.btn.setAttribute("aria-label", (playing ? "Pause " : "Play ") + prop.caption);
+    prop.btn.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+    prop.el.classList.toggle("is-playing", playing);
+    prop.zone.setAttribute("opacity", playing ? "1" : "0");
+  }
+
+  function silence(prop, reset) {
+    try { prop.media.pause(); } catch (err) { /* not started */ }
+    if (reset) {
+      try { prop.media.currentTime = 0; } catch (err) { /* not seekable yet */ }
+    }
+    paintControl(prop, false);
+    if (activeProp === prop) activeProp = null;
+  }
+
+  function showMissing(prop) {
+    prop.note.textContent = "Audio clip not added yet";
+    prop.note.classList.add("is-on");
+    clearTimeout(prop.noteTimer);
+    prop.noteTimer = setTimeout(function () {
+      prop.note.classList.remove("is-on");
+    }, 2000);
+  }
+
+  function pauseHero() {
+    const hero = document.getElementById("asmr-open-audio");
+    if (!hero || hero.paused) return;
+    document.dispatchEvent(new CustomEvent("soundbath-duck"));
+    try { hero.pause(); } catch (err) { /* already stopped */ }
+  }
+
+  function playProp(prop) {
+    prop._missing = false;
+    propEls.forEach(function (other) {
+      if (other !== prop) silence(other, true);
+    });
+    pauseHero();
+    if (!prop.media.getAttribute("src") || prop.media.error) {
+      prop.media.src = prop.audio;
+    }
+    const pending = prop.media.play();
+    const arm = function () {
+      paintControl(prop, true);
+      activeProp = prop;
+    };
+    const fail = function () {
+      if (prop._missing) {
+        showMissing(prop);
+        return;
+      }
+      prop._missing = true;
+      silence(prop, false);
+      showMissing(prop);
+    };
+    if (pending && typeof pending.then === "function") pending.then(arm, fail);
+    else arm();
+  }
+
+  propEls.forEach(function (prop) {
+    prop.media.addEventListener("ended", function () {
+      silence(prop, true);
+    });
+    prop.media.addEventListener("error", function () {
+      if (prop._missing) return;
+      prop._missing = true;
+      silence(prop, false);
+      showMissing(prop);
+    });
+    prop.el.addEventListener("click", function () {
+      if (activeProp === prop && !prop.media.paused) silence(prop, false);
+      else playProp(prop);
+    });
+  });
 
   container.append(vignette, canvas, svg, leaders, ...propEls.map((p) => p.el), table);
 
@@ -327,22 +468,34 @@ export function render(container) {
     propEls.forEach((prop) => {
       const local = clamp((p - prop.at) / 0.06);
       prop.el.style.opacity = local.toFixed(3);
-      prop.el.style.transform = "translateY(" + ((1 - local) * 14).toFixed(1) + "px)";
+      const slide = (1 - local) * 8;
+      const w = prop.el.offsetWidth;
+      const h = prop.el.offsetHeight;
+      const cx = wave.left - box.left + (wave.width * (LEFT + prop.anchor * (RIGHT - LEFT))) / VB_W;
+      const bottom = wave.top - box.top + (wave.height * prop.lift) / VB_H;
+      if (w > 2 && h > 2) {
+        const left = Math.max(10, Math.min(box.width - w - 10, cx - w / 2));
+        const top = Math.max(6, Math.min(box.height - h - 8, bottom - h));
+        prop.el.style.left = left.toFixed(1) + "px";
+        prop.el.style.top = top.toFixed(1) + "px";
+      }
+      prop.el.style.transform = "translateY(" + slide.toFixed(1) + "px)";
       const eHere = energyAt(Math.min(p, 0.999));
       prop.img.style.filter = "saturate(" + (0.15 + 0.85 * eHere).toFixed(3) + ")";
-      if (local <= 0.02) return;
+      if (local <= 0.02 || w < 2) return;
       const pr = prop.el.getBoundingClientRect();
-      const x1 = wave.left - box.left + (wave.width * (LEFT + prop.at * (RIGHT - LEFT))) / VB_W;
-      const y1 = wave.top - box.top + (wave.height * MID) / 640;
-      const x2 = pr.left + pr.width * 0.5 - box.left;
-      const y2 = pr.top + (prop.y.startsWith("6") ? 0 : pr.height) - box.top;
-      const bend = (prop.at < 0.4 ? -36 : 28);
+      const x1 = pr.left + pr.width * 0.5 - box.left;
+      const y1 = pr.bottom - box.top + slide * 0.15;
+      const x2 = wave.left - box.left + (wave.width * (LEFT + prop.anchor * (RIGHT - LEFT))) / VB_W;
+      const crest = MID - energyAt(prop.anchor) * 146;
+      const y2 = wave.top - box.top + (wave.height * crest) / VB_H;
+      const bend = (prop.anchor - 0.5) * -28;
       const path = svgEl("path", {
         d: "M " + x1.toFixed(1) + " " + y1.toFixed(1) + " Q " + ((x1 + x2) / 2 + bend).toFixed(1) + " " + ((y1 + y2) / 2).toFixed(1) + " " + x2.toFixed(1) + " " + y2.toFixed(1),
         fill: "none",
-        stroke: tone(prop.at),
+        stroke: prop.accent,
         "stroke-width": "1",
-        "stroke-opacity": (0.45 * local).toFixed(3),
+        "stroke-opacity": (0.55 * local).toFixed(3),
       });
       leaders.appendChild(path);
     });
@@ -462,6 +615,7 @@ export function render(container) {
   window.addEventListener("resize", onResize, { passive: true });
   container._fadeStop = () => {
     running = false;
+    propEls.forEach(function (prop) { silence(prop, true); });
     window.removeEventListener("resize", onResize);
   };
 }
