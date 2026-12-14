@@ -228,7 +228,25 @@ const OPEN_TITLE = "ASMR · sleep";
     if (gain && actx) gain.gain.setValueAtTime(0, actx.currentTime);
   });
 
+  const audioBus = {
+    suppressOpen: false,
+    unlocked: function () { return unlocked; },
+    muted: function () { return userMuted; },
+    duckOpen: function () {
+      if (!audio || audio.paused) return;
+      document.dispatchEvent(new CustomEvent("soundbath-duck"));
+      try { audio.pause(); } catch (err) { /* already stopped */ }
+      parked = true;
+    },
+  };
+  window.__asmrAudio = audioBus;
+
+  function publishAudio() {
+    document.dispatchEvent(new CustomEvent("asmr-audio-state"));
+  }
+
   function ensurePlaying() {
+    if (audioBus.suppressOpen) return;
     if (!unlocked || userMuted || !stageIn || ended || !graphed) return;
     if (exitPe() >= 0.999) return;
     if (!audio.paused) {
@@ -237,6 +255,7 @@ const OPEN_TITLE = "ASMR · sleep";
     }
     if (resumeLock) return;
     resumeLock = true;
+    document.dispatchEvent(new CustomEvent("soundbath-playing"));
     const pending = audio.play();
     const release = function () { resumeLock = false; };
     if (pending && typeof pending.then === "function") pending.then(release, release);
@@ -324,13 +343,17 @@ const OPEN_TITLE = "ASMR · sleep";
     document.removeEventListener("pointerdown", onUnlock, true);
     document.removeEventListener("touchend", onUnlock, true);
     document.removeEventListener("keydown", onUnlock, true);
-    if (!ensureGraph()) return;
+    if (!ensureGraph()) {
+      publishAudio();
+      return;
+    }
     const resumed = actx.resume();
     if (resumed && typeof resumed.catch === "function") resumed.catch(function () {});
     gain.gain.setValueAtTime(0, actx.currentTime);
     const kick = audio.play();
     audio.pause();
     if (kick && typeof kick.catch === "function") kick.catch(function () {});
+    publishAudio();
     if (userMuted) return;
     if (stageIn && exitPe() < 1 && !ended) {
       seekTo(virtualNow());
@@ -342,6 +365,7 @@ const OPEN_TITLE = "ASMR · sleep";
 
   function toggleMute() {
     userMuted = !userMuted;
+    publishAudio();
     if (muteHint) muteHint.classList.toggle("is-muted", userMuted);
     if (!unlocked) unlockNow();
     if (!graphed) return;

@@ -1,6 +1,4 @@
-/* The Fade-Out — mirrored editor waveform, with one preview clip per prop. */
-const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.1 2.3v7.4L9.6 6z" fill="currentColor"></path></svg>';
-const PAUSE_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.1 2.2h1.7v7.6H3.1zm4.1 0h1.7v7.6H7.2z" fill="currentColor"></path></svg>';
+/* The Fade-Out — mirrored editor waveform. Scroll starts a strong-to-soft clip sequence. */
 const PROPS = [
   {
     name: "Earpick",
@@ -10,6 +8,9 @@ const PROPS = [
     lift: 228,
     zone: [0, 0.3],
     audio: "audio/stage1_earpick.mp3",
+    gain: 1,
+    hold: 4.5,
+    fade: 0.65,
     accent: "#f4a259",
     img: "img/props/stage1_props.jpg?v=20261127c",
     alt: "Bamboo earpick beside a glowing picking pad",
@@ -22,6 +23,9 @@ const PROPS = [
     lift: 196,
     zone: [0.3, 0.7],
     audio: "audio/stage2_brush.mp3",
+    gain: 0.65,
+    hold: 4.5,
+    fade: 0.65,
     accent: "#e87a64",
     img: "img/props/stage2_props.jpg?v=20261127c",
     alt: "Fluffy makeup brush beside a soft foam sponge",
@@ -34,6 +38,9 @@ const PROPS = [
     lift: 262,
     zone: [0.7, 1],
     audio: "audio/stage3_snow_whisper.mp3",
+    gain: 0.38,
+    hold: 5,
+    fade: 0.6,
     accent: "#56c2d6",
     img: "img/props/stage3_props.jpg?v=20261127c",
     alt: "A bag of snow beads beside a microphone with a fluffy windscreen",
@@ -224,24 +231,12 @@ export function render(container) {
     const img = document.createElement("img");
     img.src = prop.img;
     img.alt = prop.alt;
-    const row = document.createElement("div");
-    row.className = "fx-prop-row";
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "fx-play";
-    btn.setAttribute("aria-pressed", "false");
-    btn.setAttribute("aria-label", "Play " + prop.caption);
-    btn.innerHTML = PLAY_ICON;
     const cap = document.createElement("figcaption");
     cap.textContent = prop.caption;
-    row.append(btn, cap);
-    const note = document.createElement("p");
-    note.className = "fx-prop-note";
-    note.setAttribute("aria-live", "polite");
     const media = document.createElement("audio");
     media.preload = "none";
-    el.append(img, row, note, media);
-    return { ...prop, el, img, btn, note, media, zone };
+    el.append(img, cap, media);
+    return { ...prop, el, img, media, zoneEl: zone, level: 0 };
   });
 
   const table = document.createElement("table");
@@ -332,83 +327,181 @@ export function render(container) {
   }));
   svg.appendChild(axis);
 
-  let activeProp = null;
+  let seq = null;
 
-  function paintControl(prop, playing) {
-    prop.btn.setAttribute("aria-pressed", playing ? "true" : "false");
-    prop.btn.setAttribute("aria-label", (playing ? "Pause " : "Play ") + prop.caption);
-    prop.btn.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
-    prop.el.classList.toggle("is-playing", playing);
-    prop.zone.setAttribute("opacity", playing ? "1" : "0");
+  function audioBus() {
+    return window.__asmrAudio || null;
   }
 
-  function silence(prop, reset) {
-    try { prop.media.pause(); } catch (err) { /* not started */ }
-    if (reset) {
-      try { prop.media.currentTime = 0; } catch (err) { /* not seekable yet */ }
-    }
-    paintControl(prop, false);
-    if (activeProp === prop) activeProp = null;
+  function canHear() {
+    const bus = audioBus();
+    return !!(bus && bus.unlocked() && !bus.muted());
   }
 
-  function showMissing(prop) {
-    prop.note.textContent = "Audio clip not added yet";
-    prop.note.classList.add("is-on");
-    clearTimeout(prop.noteTimer);
-    prop.noteTimer = setTimeout(function () {
-      prop.note.classList.remove("is-on");
-    }, 2000);
-  }
-
-  function pauseHero() {
-    const hero = document.getElementById("asmr-open-audio");
-    if (!hero || hero.paused) return;
-    document.dispatchEvent(new CustomEvent("soundbath-duck"));
-    try { hero.pause(); } catch (err) { /* already stopped */ }
-  }
-
-  function playProp(prop) {
-    prop._missing = false;
-    propEls.forEach(function (other) {
-      if (other !== prop) silence(other, true);
-    });
-    pauseHero();
-    if (!prop.media.getAttribute("src") || prop.media.error) {
-      prop.media.src = prop.audio;
-    }
-    const pending = prop.media.play();
-    const arm = function () {
-      paintControl(prop, true);
-      activeProp = prop;
-    };
-    const fail = function () {
-      if (prop._missing) {
-        showMissing(prop);
-        return;
-      }
-      prop._missing = true;
-      silence(prop, false);
-      showMissing(prop);
-    };
-    if (pending && typeof pending.then === "function") pending.then(arm, fail);
-    else arm();
+  function markDead(prop) {
+    prop._dead = true;
+    try { prop.media.pause(); } catch (err) { /* missing clip */ }
   }
 
   propEls.forEach(function (prop) {
-    prop.media.addEventListener("ended", function () {
-      silence(prop, true);
-    });
     prop.media.addEventListener("error", function () {
-      if (prop._missing) return;
-      prop._missing = true;
-      silence(prop, false);
-      showMissing(prop);
-    });
-    prop.el.addEventListener("click", function () {
-      if (activeProp === prop && !prop.media.paused) silence(prop, false);
-      else playProp(prop);
+      if (!prop.media.getAttribute("src")) return;
+      markDead(prop);
     });
   });
+
+  function startClip(prop, fromStart) {
+    if (prop._dead || !canHear()) return;
+    try {
+      if (!prop.media.getAttribute("src") || prop.media.error) prop.media.src = prop.audio;
+      if (fromStart) prop.media.currentTime = 0;
+    } catch (err) { /* not seekable yet */ }
+    if (!prop.media.paused && prop.media.getAttribute("src")) return;
+    const pending = prop.media.play();
+    if (pending && typeof pending.catch === "function") {
+      pending.catch(function () { markDead(prop); });
+    }
+  }
+
+  function claimMix() {
+    const bus = audioBus();
+    if (!bus) return;
+    bus.suppressOpen = true;
+    bus.duckOpen();
+  }
+
+  function releaseMix() {
+    const bus = audioBus();
+    if (bus) bus.suppressOpen = false;
+  }
+
+  function paintHighlight() {
+    const active = seq && !seq.done && !seq.leaving && !seq.holding ? seq.index : -1;
+    propEls.forEach(function (prop, i) {
+      const on = i === active;
+      prop.el.classList.toggle("is-playing", on);
+      prop.zoneEl.setAttribute("opacity", on ? "1" : "0");
+    });
+  }
+
+  function stageGain(i, index, elapsed) {
+    const current = propEls[index];
+    const prop = propEls[i];
+    if (i === index) {
+      const intro = index === 0 ? clamp(elapsed / 0.45) : 1;
+      const tail = elapsed > current.hold - current.fade
+        ? 1 - clamp((elapsed - (current.hold - current.fade)) / current.fade)
+        : 1;
+      return prop.gain * intro * tail;
+    }
+    if (i === index + 1 && elapsed > current.hold - current.fade) {
+      const into = clamp((elapsed - (current.hold - current.fade)) / current.fade);
+      return prop.gain * into;
+    }
+    return 0;
+  }
+
+  function paintLevels() {
+    if (!seq) return;
+    const elapsed = seq.holding || seq.leaving ? 0 : (performance.now() - seq.stageT0) / 1000;
+    const audible = canHear() && !seq.leaving && !seq.holding && !seq.done;
+    propEls.forEach(function (prop, i) {
+      const target = audible ? stageGain(i, seq.index, elapsed) : 0;
+      prop.level += (target - prop.level) * (seq.leaving ? 0.22 : 0.18);
+      if (prop.level < 0.004) prop.level = 0;
+      try { prop.media.volume = clamp(prop.level); } catch (err) { /* not ready */ }
+      if (prop.level === 0 && !prop.media.paused) {
+        try { prop.media.pause(); } catch (err) { /* already stopped */ }
+      }
+    });
+  }
+
+  function enterSeq(now) {
+    if (seq && !seq.leaving && !seq.done) return;
+    seq = { stageT0: now, index: 0, floor: 0, done: false, leaving: false, holding: !canHear(), heldAt: now, bridged: false };
+    paintHighlight();
+    if (!seq.holding) {
+      claimMix();
+      startClip(propEls[0], true);
+    }
+  }
+
+  function finishLeave() {
+    propEls.forEach(function (prop) {
+      prop.level = 0;
+      try {
+        prop.media.pause();
+        prop.media.currentTime = 0;
+      } catch (err) { /* not seekable */ }
+      prop.el.classList.remove("is-playing");
+      prop.zoneEl.setAttribute("opacity", "0");
+      prop._dead = false;
+      try { prop.media.removeAttribute("src"); } catch (err) { /* already clear */ }
+    });
+    seq = null;
+    releaseMix();
+  }
+
+  function leaveSeq(now) {
+    if (!seq) return;
+    if (seq.leaving) return;
+    seq.leaving = true;
+    seq.leaveT = now;
+    propEls.forEach(function (prop) {
+      prop.el.classList.remove("is-playing");
+      prop.zoneEl.setAttribute("opacity", "0");
+    });
+  }
+
+  function tickSeq(now) {
+    if (!seq) return;
+    if (seq.leaving) {
+      paintLevels();
+      if (now - seq.leaveT > 560) finishLeave();
+      return;
+    }
+    if (seq.done) {
+      paintLevels();
+      return;
+    }
+    if (!canHear()) {
+      if (!seq.holding) {
+        seq.holding = true;
+        seq.heldAt = now;
+      }
+      paintLevels();
+      paintHighlight();
+      return;
+    }
+    if (seq.holding) {
+      seq.stageT0 += now - (seq.heldAt || now);
+      seq.holding = false;
+      claimMix();
+      startClip(propEls[seq.index], false);
+    }
+    const elapsed = (now - seq.stageT0) / 1000;
+    const prop = propEls[seq.index];
+    const u = clamp(elapsed / prop.hold);
+    seq.floor = prop.zone[0] + (prop.zone[1] - prop.zone[0]) * u;
+    if (!seq.bridged && seq.index < propEls.length - 1 && elapsed >= prop.hold - prop.fade) {
+      seq.bridged = true;
+      startClip(propEls[seq.index + 1], true);
+    }
+    if (elapsed >= prop.hold) {
+      if (seq.index < propEls.length - 1) {
+        seq.index += 1;
+        seq.stageT0 = now;
+        seq.bridged = false;
+        if (!propEls[seq.index].media.getAttribute("src")) startClip(propEls[seq.index]);
+      } else {
+        seq.done = true;
+        seq.floor = 1;
+        releaseMix();
+      }
+    }
+    paintHighlight();
+    paintLevels();
+  }
 
   container.append(vignette, canvas, svg, leaders, ...propEls.map((p) => p.el), table);
 
@@ -586,27 +679,53 @@ export function render(container) {
     return clamp(-rect.top / total);
   }
 
-  function frame(now) {
-    if (!running) return;
-    if (track) {
-      const rect = track.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      if (rect.bottom < -40 || rect.top > vh + 40) {
-        requestAnimationFrame(frame);
-        return;
-      }
-    }
-    apply(reduced ? 1 : progress(), now);
-    if (!reduced) requestAnimationFrame(frame);
+  let wasSeen = false;
+
+  function chartInView() {
+    const host = track || container;
+    const rect = host.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    return rect.bottom > vh * 0.18 && rect.top < vh * 0.78;
   }
 
-  resizeCanvas();
-  if (reduced) {
-    bars.forEach((bar) => { bar.burst = true; });
-    apply(1, performance.now());
-  } else {
+  function frame(now) {
+    if (!running) return;
     requestAnimationFrame(frame);
+    const seen = chartInView();
+    if (seen !== wasSeen) {
+      wasSeen = seen;
+      if (seen) enterSeq(now);
+      else leaveSeq(now);
+    }
+    tickSeq(now);
+    if (!seen && track) {
+      const rect = track.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      if (rect.bottom < -40 || rect.top > vh + 40) return;
+    }
+    const scrollP = reduced ? 1 : progress();
+    const floor = seq && !seq.leaving ? seq.floor : 0;
+    const sweep = reduced ? 1 : Math.max(scrollP, floor);
+    apply(Number.isFinite(sweep) ? sweep : 0, now);
   }
+
+  function onAudioState() {
+    if (chartInView() && !seq) enterSeq(performance.now());
+  }
+
+  function onHero(event) {
+    if (event.type === "soundbath-playing" && chartInView()) {
+      const bus = audioBus();
+      if (bus) bus.duckOpen();
+    }
+  }
+
+  document.addEventListener("asmr-audio-state", onAudioState);
+  document.addEventListener("soundbath-playing", onHero);
+
+  resizeCanvas();
+  if (reduced) bars.forEach((bar) => { bar.burst = true; });
+  requestAnimationFrame(frame);
 
   function onResize() {
     resizeCanvas();
@@ -615,7 +734,9 @@ export function render(container) {
   window.addEventListener("resize", onResize, { passive: true });
   container._fadeStop = () => {
     running = false;
-    propEls.forEach(function (prop) { silence(prop, true); });
+    finishLeave();
+    document.removeEventListener("asmr-audio-state", onAudioState);
+    document.removeEventListener("soundbath-playing", onHero);
     window.removeEventListener("resize", onResize);
   };
 }
