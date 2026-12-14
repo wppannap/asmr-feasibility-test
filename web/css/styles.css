@@ -3982,3 +3982,46 @@ body > .story-prose {
     text-wrap: auto;
   }
 }
+
+.src-block {
+  width: min(var(--type-prose-w), calc(100% - 32px));
+  max-width: var(--type-prose-w);
+}
+
+.src-block .apa-references {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.src-block .apa-references li {
+  margin-bottom: 0.9rem;
+  padding-left: 2em;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.65;
+  text-indent: -2em;
+  overflow-wrap: anywhere;
+}
+
+.src-block .apa-references em {
+  color: inherit;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.src-block .apa-references a {
+  color: #f0ece3;
+  text-decoration-line: underline;
+  text-decoration-color: #f4a259;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.src-block .apa-references a:hover,
+.src-block .apa-references a:focus-visible {
+  color: #f4a259;
+  text-decoration-color: #f0ece3;
+}
