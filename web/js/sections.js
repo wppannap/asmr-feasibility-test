@@ -22,7 +22,6 @@ export const ENABLED_SECTIONS = [
 export const ENABLED_DATA = {
   topo: "data/countries-50m.json",
   trends: "data/trends_country_v3c.json",
-  monthly: "data/trends_monthly_v3c.json",
   yt_creators: "data/yt_creators.json",
   yt_duration: "data/yt_duration.json",
   yt_upload_clock: "data/yt_upload_clock.json",

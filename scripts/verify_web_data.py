@@ -26,14 +26,20 @@ ALLOWED_REVIEWED_BY = frozenset({"human", "AI-assisted", "script", "UNSET"})
 SCRIPT_OUTPUT_FILES = frozenset({"trends_repeat_check.csv"})
 PACK_FILE = "human_review_pack.csv"
 
-# Published payloads only (human-ASMR scope lockdown). Older YouTube/Douyin/TikTok/
-# comment/creator JSONs live under data/unpublished/ until class_check review.
+# Files the live page actually loads. Anything else under web/data/ must stay out.
+LIVE_DATA_FILES = [
+    "asmr_open_envelope.json",
+    "bedroom_filter_20.json",
+    "countries-50m.json",
+    "trends_country_v3c.json",
+    "yt_creators.json",
+    "yt_duration.json",
+    "yt_upload_clock.json",
+]
+
+# Published payloads with a meta block. TopoJSON and the audio envelope are checked apart.
 EXPECTED_FILES = [
     "trends_country_v3c.json",
-    "trends_monthly_v3c.json",
-    "correlations_v3c.json",
-    "scatter_points_v3c.json",
-    "wiki_lang.json",
     "bedroom_filter_20.json",
 ]
 
@@ -544,64 +550,74 @@ def totals_checks(loaded: dict[str, dict]) -> list[tuple[str, bool, str]]:
     ))
     corr = loaded.get("correlations_v3c.json") or {}
     fam = corr.get("families") or {}
-    need_frames = {
-        "ok_with_TWN", "ok_excl_TWN", "strict_ok_with_TWN", "strict_ok_excl_TWN",
-    }
-    rows.append((
-        "correlations_v3c has 4 frames",
-        need_frames <= set(fam.keys()),
-        sorted(fam.keys()),
-    ))
-    sample = ((fam.get("ok_with_TWN") or {}).get("raw") or {}).get("growth_vs_internet") or {}
-    spearman_fields = {"rho", "n", "p", "ci95_low", "ci95_high", "p_holm"}
-    rows.append((
-        "correlations_v3c spearman fields",
-        spearman_fields <= set(sample.keys()),
-        sorted(sample.keys()),
-    ))
-    blob = json.dumps(corr)
-    rows.append((
-        "correlations_v3c omits removed fields",
-        not FORBIDDEN_METRIC_RE.search(blob) and "insomnia" not in blob.lower(),
-        "ok",
-    ))
+    if corr:
+        need_frames = {
+            "ok_with_TWN", "ok_excl_TWN", "strict_ok_with_TWN", "strict_ok_excl_TWN",
+        }
+        rows.append((
+            "correlations_v3c has 4 frames",
+            need_frames <= set(fam.keys()),
+            sorted(fam.keys()),
+        ))
+        sample = ((fam.get("ok_with_TWN") or {}).get("raw") or {}).get("growth_vs_internet") or {}
+        spearman_fields = {"rho", "n", "p", "ci95_low", "ci95_high", "p_holm"}
+        rows.append((
+            "correlations_v3c spearman fields",
+            spearman_fields <= set(sample.keys()),
+            sorted(sample.keys()),
+        ))
+        blob = json.dumps(corr)
+        rows.append((
+            "correlations_v3c omits removed fields",
+            not FORBIDDEN_METRIC_RE.search(blob) and "insomnia" not in blob.lower(),
+            "ok",
+        ))
     scat = loaded.get("scatter_points_v3c.json") or {}
-    spts = scat.get("points") or []
-    need_pt = {
-        "iso3", "name", "growth_ratio", "growth_clipped", "mk_class", "strict_ok",
-        "small_base", "internet_users_pct", "internet_year", "youth_share_15_24_pct",
-        "youth_year", "source_ids", "flags",
-    }
-    rows.append((
-        "scatter_points_v3c measured points",
-        len(spts) >= 80 and need_pt <= set((spts[0] or {}).keys()),
-        f"n={len(spts)}",
-    ))
-    rows.append((
-        "scatter_points_v3c meta sources",
-        isinstance((scat.get("meta") or {}).get("sources"), dict),
-        "ok" if isinstance((scat.get("meta") or {}).get("sources"), dict) else "missing sources",
-    ))
+    if scat:
+        spts = scat.get("points") or []
+        need_pt = {
+            "iso3", "name", "growth_ratio", "growth_clipped", "mk_class", "strict_ok",
+            "small_base", "internet_users_pct", "internet_year", "youth_share_15_24_pct",
+            "youth_year", "source_ids", "flags",
+        }
+        rows.append((
+            "scatter_points_v3c measured points",
+            len(spts) >= 80 and need_pt <= set((spts[0] or {}).keys()),
+            f"n={len(spts)}",
+        ))
+        rows.append((
+            "scatter_points_v3c meta sources",
+            isinstance((scat.get("meta") or {}).get("sources"), dict),
+            "ok" if isinstance((scat.get("meta") or {}).get("sources"), dict) else "missing sources",
+        ))
     monthly = loaded.get("trends_monthly_v3c.json") or {}
-    rows.append((
-        "monthly v3c has 60 months",
-        len(monthly.get("months") or []) == 60,
-        f"n_months={len(monthly.get('months') or [])}",
-    ))
+    if monthly:
+        rows.append((
+            "monthly v3c has 60 months",
+            len(monthly.get("months") or []) == 60,
+            f"n_months={len(monthly.get('months') or [])}",
+        ))
     wiki = loaded.get("wiki_lang.json") or {}
-    rows.append((
-        "wiki_lang has low_traffic",
-        isinstance((wiki.get("low_traffic") or {}).get("ASMR"), list),
-        (wiki.get("meta") or {}).get("low_traffic_languages_asmr"),
-    ))
-    rows.append((
-        "wiki_lang concepts ASMR-only",
-        wiki.get("concepts") == ["ASMR"],
-        repr(wiki.get("concepts")),
-    ))
+    if wiki:
+        rows.append((
+            "wiki_lang has low_traffic",
+            isinstance((wiki.get("low_traffic") or {}).get("ASMR"), list),
+            (wiki.get("meta") or {}).get("low_traffic_languages_asmr"),
+        ))
+        rows.append((
+            "wiki_lang concepts ASMR-only",
+            wiki.get("concepts") == ["ASMR"],
+            repr(wiki.get("concepts")),
+        ))
     for stale in (
         "trends_country_v2.json",
         "trends_monthly_v2.json",
+        "trends_monthly_v3c.json",
+        "correlations_v3c.json",
+        "scatter_points_v3c.json",
+        "wiki_lang.json",
+        "toolkit_terms.json",
+        "toolkit_layout.json",
         "insomnia_vs_asmr.json",
         "youtube_yearly.json",
         "creator_country.json",
@@ -619,6 +635,39 @@ def totals_checks(loaded: dict[str, dict]) -> list[tuple[str, bool, str]]:
     return rows
 
 
+def check_live_data_set() -> list[tuple[str, bool, str]]:
+    """web/data/ must be exactly the files the live page loads."""
+    found = sorted(p.name for p in WEB.iterdir() if p.is_file() and not p.name.startswith("."))
+    expect = sorted(LIVE_DATA_FILES)
+    extra = sorted(set(found) - set(expect))
+    missing = sorted(set(expect) - set(found))
+    rows = [(
+        "web/data is exactly the live set",
+        found == expect,
+        "ok" if found == expect else f"extra={extra or 'none'} missing={missing or 'none'}",
+    )]
+    env_path = WEB / "asmr_open_envelope.json"
+    if not env_path.exists():
+        rows.append(("asmr_open_envelope shape", False, "missing"))
+        return rows
+    env, _ = load_json("asmr_open_envelope.json")
+    n = env.get("n")
+    rms = env.get("rms") or []
+    hf = env.get("hf") or []
+    ok = (
+        isinstance(env.get("duration_s"), (int, float))
+        and n == 720
+        and len(rms) == 720
+        and len(hf) == 720
+    )
+    rows.append((
+        "asmr_open_envelope shape",
+        ok,
+        f"n={n} rms={len(rms)} hf={len(hf)} duration_s={env.get('duration_s')}",
+    ))
+    return rows
+
+
 def spot_checks(rng: random.Random) -> None:
     print("\n=== Spot checks (published payloads only) ===\n")
 
@@ -630,17 +679,6 @@ def spot_checks(rng: random.Random) -> None:
             "  WEB:",
             {k: row.get(k) for k in ("iso3", "growth_ratio", "mk_class", "quality", "strict_ok")},
         )
-    print()
-
-    web, _ = load_json("correlations_v3c.json")
-    fam = (web.get("families") or {}).get("ok_with_TWN") or {}
-    print("— correlations_v3c.json ok_with_TWN —")
-    print("  raw keys", list((fam.get("raw") or {}).keys()))
-    print()
-
-    web, _ = load_json("trends_monthly_v3c.json")
-    print("— trends_monthly_v3c.json —")
-    print(f"  months={len(web.get('months') or [])} countries={len(web.get('countries') or [])}")
     print()
     print(
         "SKIPPED spot checks for unpublished: "
@@ -694,6 +732,7 @@ def main() -> int:
     results.extend(check_reviewed_by_unset())
     results.extend(check_hero_audio_control())
     results.extend(check_bedroom_filter())
+    results.extend(check_live_data_set())
     # human rows require ingest receipt; script outputs must be labelled script
     results.extend(check_review_log_human_ingest())
 

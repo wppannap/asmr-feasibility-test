@@ -8,7 +8,7 @@ import {
   MAP_CAPTION_NOTES,
   SECTION_CHART_MODULES,
   applySectionVisibility,
-} from "./sections.js?v=20261214g";
+} from "./sections.js?v=20261214i";
 
 /** Populated by loadChartModules() — sequential imports for enabled sections only. */
 const ChartModules = {};
@@ -147,7 +147,6 @@ function nodeMatchesFilter(node, filter) {
 async function loadAll() {
     const topo = await d3.json(ENABLED_DATA.topo);
     const trends = await d3.json(ENABLED_DATA.trends);
-    const monthly = await d3.json(ENABLED_DATA.monthly);
     const ytCreators = sectionOn("scrolly-3") && ENABLED_DATA.yt_creators
       ? await d3.json(ENABLED_DATA.yt_creators)
       : null;
@@ -210,13 +209,12 @@ async function loadAll() {
     state.creatorRows = [];
     state.creatorsByIso = new Map();
 
-    state.monthly = monthly;
-    state.monthlyMeta = monthly.meta;
-    // Start scrubber at first complete window month (2021-11); 2021-10 is partial.
-    const startIdx = (monthly.months || []).indexOf("2021-11");
-    state.monthIndex = startIdx >= 0 ? startIdx : 0;
+    // Monthly own-peak series belonged to the removed Map 2. Map 1 uses growth only.
+    state.monthly = null;
+    state.monthlyMeta = null;
+    state.monthIndex = 0;
 
-    applyMapCaptions(trends.meta, monthly.meta);
+    applyMapCaptions(trends.meta, null);
   }
 
   function syncNotesOpen() {
