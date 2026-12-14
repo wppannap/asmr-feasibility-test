@@ -338,7 +338,7 @@
     const sceneIn = t <= 0.26 ? 0 : Math.min(1, (t - 0.26) / 0.08);
     fig.style.opacity = String(sceneIn * fadeOut);
     if (title) title.style.opacity = String(titleOp);
-    if (cue) cue.style.opacity = String(titleOp * 0.85);
+    if (cue) cue.style.opacity = String(titleOp);
     nodes.forEach((el, i) => {
       const start = 0.26 + (i / (nodes.length - 1)) * 0.48;
       const local = Math.min(1, Math.max(0, (t - start) / 0.045));

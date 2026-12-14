@@ -8,7 +8,7 @@ import {
   MAP_CAPTION_NOTES,
   SECTION_CHART_MODULES,
   applySectionVisibility,
-} from "./sections.js?v=20261214f";
+} from "./sections.js?v=20261214g";
 
 /** Populated by loadChartModules() — sequential imports for enabled sections only. */
 const ChartModules = {};
@@ -400,11 +400,12 @@ async function loadAll() {
     const wrap = document.querySelector(containerSel);
     const width = 960;
     const height = 520;
+    const labelPad = key === "trends" ? 88 : 0;
     const isDorling = key === "trends";
     const svg = d3
       .select(wrap)
       .append("svg")
-      .attr("viewBox", `0 0 ${width} ${height}`)
+      .attr("viewBox", `0 0 ${width + labelPad} ${height}`)
       .attr("role", "img")
       .attr(
         "aria-label",
@@ -573,20 +574,20 @@ async function loadAll() {
         .attr("r", 2)
         .attr("fill", themeColors().muted)
         .attr("opacity", 0.45);
-      // Keep callout fully inside the SVG (right padding for long label)
+      // Label sits in the right padding so the full string stays inside the viewBox.
       const label = "mainland China — not measured";
-      const approxLabelW = label.length * 5.15;
-      const lx = Math.min(width - approxLabelW - 18, Math.max(8, cx + 36));
+      const labelX = width + labelPad - 16;
       const ly = Math.max(20, Math.min(height - 24, cy - 36));
       anno
         .append("path")
         .attr("class", "anno-leader")
-        .attr("d", `M${cx + 18},${cy - 8} C${cx + 28},${cy - 22} ${lx - 12},${ly} ${lx},${ly}`);
+        .attr("d", `M${cx + 18},${cy - 8} C${cx + 48},${cy - 28} ${labelX - 150},${ly} ${labelX - 8},${ly}`);
       anno
         .append("text")
         .attr("class", "anno-label")
-        .attr("x", lx + 2)
-        .attr("y", ly + 3)
+        .attr("text-anchor", "end")
+        .attr("x", labelX)
+        .attr("y", ly + 4)
         .attr("fill", themeColors().muted)
         .text(label);
     }
@@ -2025,6 +2026,7 @@ function initExtraCharts() {
       const scroller = scrollama();
       const steps = section.querySelectorAll(".step");
       if (!steps.length) return;
+      section.__scrollama = scroller;
       scroller
         .setup({
           step: steps,
@@ -2066,6 +2068,11 @@ function initExtraCharts() {
               console.error(`[chart ${sid}] update failed:`, err);
             }
           });
+          document.querySelectorAll(".scrolly").forEach((section) => {
+            const api = section.__scrollama;
+            if (api && typeof api.resize === "function") api.resize();
+          });
+          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
         }, 150);
       },
       { passive: true }
