@@ -31,7 +31,7 @@
   --type-prose-w: 44rem;
   --type-hero: clamp(2.45rem, 4.2vw, 3.4rem);
   --type-act: clamp(1.9rem, 2.9vw, 2.45rem);
-  --type-chart: clamp(1.42rem, 2.1vw, 1.75rem);
+  --type-chart: clamp(1.22rem, 1.55vw, 1.44rem);
   --type-sub: clamp(0.95rem, 1.02vw, 1.0625rem);
   --type-caption: 0.9rem;
   --type-tips: clamp(0.98rem, 1.05vw, 1.08rem);

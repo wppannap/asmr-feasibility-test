@@ -25,7 +25,7 @@ const PROPS = [
     anchor: 0.42,
     zone: [0.33, 0.5],
     audio: "audio/makeup_brush.mp3",
-    gain: 0.75,
+    gain: 0.76,
     accent: "#e87a64",
     img: "img/soundscape/brush.jpg?v=20261214c",
     alt: "A soft fluffy makeup brush",
@@ -41,14 +41,14 @@ const PROPS = [
     alt: "A porous teardrop cosmetic sponge",
   },
   {
-    caption: "Snow bag crinkle",
+    caption: "Soft silicone",
     anchor: 0.75,
     zone: [0.67, 0.84],
-    audio: "audio/snow_bag_crinkle.mp3",
+    audio: "audio/soft_silicone.mp3",
     gain: 0.48,
     accent: "#56c2d6",
-    img: "img/soundscape/snow.jpg?v=20261214c",
-    alt: "A tied pouch filled with snow granules",
+    img: "img/soundscape/soft_silicone.png?v=20261214e",
+    alt: "An oval soft silicone tactile pad",
   },
   {
     caption: "Whisper fluffy mic",
@@ -62,7 +62,7 @@ const PROPS = [
   },
 ];
 
-const CLIP = 5;
+const CLIP = 10;
 const FADE_IN = 0.15;
 const FADE_OUT = 0.35;
 const RING_C = 100;
@@ -468,10 +468,12 @@ export function render(container) {
     propEls.forEach((prop) => {
       const x0 = G.left + prop.zone[0] * (G.right - G.left);
       const x1 = G.left + prop.zone[1] * (G.right - G.left);
+      const midU = (prop.zone[0] + prop.zone[1]) / 2;
+      const reach = Math.max(16, energyAt(midU) * G.amp * 0.52);
       prop.zoneEl.setAttribute("x", x0.toFixed(1));
-      prop.zoneEl.setAttribute("y", (G.mid - G.amp * 0.55).toFixed(1));
+      prop.zoneEl.setAttribute("y", (G.mid - reach).toFixed(1));
       prop.zoneEl.setAttribute("width", Math.max(1, x1 - x0).toFixed(1));
-      prop.zoneEl.setAttribute("height", (G.amp * 1.1).toFixed(1));
+      prop.zoneEl.setAttribute("height", (reach * 2).toFixed(1));
     });
     breath.setAttribute("x1", (G.left + 0.965 * (G.right - G.left)).toFixed(1));
     breath.setAttribute("x2", G.right.toFixed(1));

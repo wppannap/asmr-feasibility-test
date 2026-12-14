@@ -338,7 +338,10 @@ const OPEN_TITLE = "ASMR · sleep";
   function unlockNow() {
     if (unlocked) return;
     unlocked = true;
-    if (bedHint) bedHint.hidden = true;
+    if (bedHint) {
+      bedHint.classList.add("is-dismissed");
+      bedHint.setAttribute("aria-hidden", "true");
+    }
     if (lockHint) lockHint.hidden = true;
     document.removeEventListener("pointerdown", onUnlock, true);
     document.removeEventListener("touchend", onUnlock, true);
