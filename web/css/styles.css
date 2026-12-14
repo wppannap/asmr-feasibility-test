@@ -3965,9 +3965,20 @@ body > .story-prose {
   }
 }
 
+#act-1 .act-title {
+  width: auto;
+  max-width: 100%;
+  line-height: 1.24;
+  text-align: left;
+  white-space: normal;
+}
+
 @media (max-width: 1023px) {
   .act-title {
     white-space: normal;
     text-wrap: balance;
+  }
+  #act-1 .act-title {
+    text-wrap: auto;
   }
 }
