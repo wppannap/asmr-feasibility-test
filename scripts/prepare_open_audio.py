@@ -20,8 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_MP3 = ROOT / "web" / "audio" / "asmr_open.mp3"
 OUT_JSON = ROOT / "web" / "data" / "asmr_open_envelope.json"
 MAX_SECONDS = 90.0
-FADE_S = 1.5
-TARGET_I = -23.0
+FADE_S = 1.25
+TARGET_I = -19.0
+# Loudnorm true peak is set under the ceiling: MP3 encoding lifts it to about −1.5 dBTP.
 TARGET_TP = -2.0
 MAX_BYTES = int(2.5 * 1024 * 1024)
 BINS = 720
@@ -103,7 +104,7 @@ def encode(src: Path, seconds: float, measured: dict[str, str], bitrate: int) ->
         f"measured_TP={measured['measured_TP']}:"
         f"measured_LRA={measured['measured_LRA']}:"
         f"measured_thresh={measured['measured_thresh']}:"
-        f"offset={measured['offset']}:linear=true"
+        f"offset={measured['offset']}:linear=false"
     )
     fades = f"afade=t=in:st=0:d={fade:.3f},afade=t=out:st={fade_out:.3f}:d={fade:.3f}"
     OUT_MP3.parent.mkdir(parents=True, exist_ok=True)
@@ -176,10 +177,15 @@ def envelope(samples: np.ndarray, sample_rate: int, duration_s: float) -> dict:
         freqs = np.fft.rfftfreq(chunk.size, d=1.0 / sample_rate)
         high = float(power[freqs >= min(4000.0, nyquist * 0.98)].sum())
         hf[i] = high / total
-    peak = float(rms.max())
-    if peak > 0:
-        # Mild compression: quiet passages stay visible without flattening peaks.
-        rms = np.power(np.clip(rms / peak, 0.0, 1.0), 0.62)
+    # Keep real contrast: p5 sits low, p98 reaches full height, mild curve.
+    p5 = float(np.percentile(rms, 5))
+    p98 = float(np.percentile(rms, 98))
+    span = p98 - p5
+    if span <= 1e-8:
+        rms = np.full_like(rms, 0.5)
+    else:
+        x = np.clip((rms - p5) / span, 0.0, 1.0)
+        rms = 0.08 + 0.92 * np.power(x, 0.8)
     hf = np.clip(hf, 0.0, 1.0)
     return {
         "duration_s": round(duration_s, 3),
@@ -221,11 +227,15 @@ def main() -> None:
     payload = envelope(samples, rate, duration)
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
+    levels = payload["rms"]
     print(
         f"wrote {OUT_MP3.relative_to(ROOT)} "
         f"({OUT_MP3.stat().st_size} bytes, {duration:.2f}s, {chosen} kbps)"
     )
-    print(f"wrote {OUT_JSON.relative_to(ROOT)} n={payload['n']}")
+    print(
+        f"wrote {OUT_JSON.relative_to(ROOT)} n={payload['n']} "
+        f"rms min={min(levels):.4f} median={float(np.median(levels)):.4f} max={max(levels):.4f}"
+    )
 
 
 if __name__ == "__main__":

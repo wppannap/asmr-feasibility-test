@@ -47,6 +47,12 @@ const OPEN_TITLE = "ASMR · sleep";
   let raf = 0;
   let running = true;
   let freq = null;
+  let timeBuf = null;
+  let byteTime = null;
+  let liveLevel = 0;
+  let bandLow = 0;
+  let bandMid = 0;
+  let bandHigh = 0;
 
   let actx = null;
   let gain = null;
@@ -58,11 +64,6 @@ const OPEN_TITLE = "ASMR · sleep";
 
   function clamp(v, a, b) {
     return v < a ? a : v > b ? b : v;
-  }
-
-  function hash(n) {
-    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-    return x - Math.floor(x);
   }
 
   function mix(a, b, t) {
@@ -98,10 +99,10 @@ const OPEN_TITLE = "ASMR · sleep";
     }
     duration = Number(envelope.duration_s) > 0 ? Number(envelope.duration_s) : 90;
     if (sr) {
+      const seconds = Math.round(duration);
       sr.textContent =
-        "Audio waveform of a 90 second ASMR clip. Duration " +
-        Math.round(duration) +
-        " seconds.";
+        "Audio waveform of a " + seconds + " second ASMR clip. Duration " +
+        seconds + " seconds.";
     }
   }
 
@@ -169,13 +170,19 @@ const OPEN_TITLE = "ASMR · sleep";
     gain = actx.createGain();
     gain.gain.value = 0;
     analyser = actx.createAnalyser();
-    analyser.fftSize = 256;
-    analyser.smoothingTimeConstant = 0.8;
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0;
     freq = new Uint8Array(analyser.frequencyBinCount);
+    timeBuf = new Float32Array(analyser.fftSize);
+    byteTime = new Uint8Array(analyser.fftSize);
     const source = actx.createMediaElementSource(audio);
+    const silent = actx.createGain();
+    silent.gain.value = 0;
     source.connect(gain);
-    gain.connect(analyser);
-    analyser.connect(actx.destination);
+    gain.connect(actx.destination);
+    source.connect(analyser);
+    analyser.connect(silent);
+    silent.connect(actx.destination);
     audio.volume = 1;
     graphed = true;
     return true;
@@ -412,6 +419,7 @@ const OPEN_TITLE = "ASMR · sleep";
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
+      cancelAnimationFrame(raf);
       pauseVirtual();
       if (!audio.paused) {
         if (gain && actx) gain.gain.setValueAtTime(0, actx.currentTime);
@@ -420,6 +428,7 @@ const OPEN_TITLE = "ASMR · sleep";
       }
       return;
     }
+    if (running) raf = requestAnimationFrame(frame);
     if (stageIn && unlocked && !userMuted && exitPe() < 1 && !ended) ensurePlaying();
     else if (stageIn && !drivingAudio) startVirtual();
   });
@@ -446,18 +455,67 @@ const OPEN_TITLE = "ASMR · sleep";
     tickGain();
   }
 
-  function breathOf(i, now, lit, atEnd) {
+  function breathOf(i, now, lit) {
     if (reduced || !lit) return 0;
-    if (atEnd) {
-      return Math.sin(now / 1000 * Math.PI * 2 * 0.25 + hash(i + 3) * Math.PI * 2) * 0.04;
+    return Math.sin(now / 1000 * 0.7 + i * 0.15) * 0.03;
+  }
+
+  function envelopeAt(time) {
+    const rms = envelope && envelope.rms;
+    if (!rms || !rms.length || !(duration > 0)) return 0.2;
+    const x = clamp(time / duration, 0, 1) * (rms.length - 1);
+    const i = Math.floor(x);
+    const f = x - i;
+    const a = rms[i] || 0;
+    const b = rms[Math.min(rms.length - 1, i + 1)] || a;
+    return a + (b - a) * f;
+  }
+
+  function follow(current, target, attack, release) {
+    const k = target > current ? attack : release;
+    return current + (target - current) * k;
+  }
+
+  function bandEnergy(start, end) {
+    let sum = 0;
+    let count = 0;
+    const last = Math.min(freq.length, end);
+    for (let i = start; i < last; i += 1) {
+      sum += freq[i];
+      count += 1;
     }
-    const x = now / 1000 * 0.35 + i * 0.19;
-    const i0 = Math.floor(x);
-    const f = x - i0;
-    const u = f * f * (3 - 2 * f);
-    const a = hash(i0 * 17 + i * 5) * 2 - 1;
-    const b = hash((i0 + 1) * 17 + i * 5) * 2 - 1;
-    return (a + (b - a) * u) * 0.04;
+    return count ? sum / count / 255 : 0;
+  }
+
+  function sampleLevel(time) {
+    let rms = 0;
+    let heard = false;
+    if (analyser && timeBuf && drivingAudio && !audio.paused) {
+      if (typeof analyser.getFloatTimeDomainData === "function") {
+        analyser.getFloatTimeDomainData(timeBuf);
+      } else {
+        analyser.getByteTimeDomainData(byteTime);
+        for (let i = 0; i < byteTime.length; i += 1) timeBuf[i] = (byteTime[i] - 128) / 128;
+      }
+      let sum = 0;
+      for (let i = 0; i < timeBuf.length; i += 1) sum += timeBuf[i] * timeBuf[i];
+      rms = Math.sqrt(sum / timeBuf.length);
+      analyser.getByteFrequencyData(freq);
+      heard = rms >= 0.0008;
+    }
+    const fromFile = heard
+      ? clamp(Math.pow(rms * 6.5, 0.65), 0, 1)
+      : clamp(envelopeAt(time), 0, 1);
+    liveLevel = follow(liveLevel, fromFile, 0.28, 0.09);
+    if (heard) {
+      bandLow = follow(bandLow, bandEnergy(1, 12), 0.22, 0.08);
+      bandMid = follow(bandMid, bandEnergy(12, 100), 0.22, 0.08);
+      bandHigh = follow(bandHigh, bandEnergy(100, 380), 0.22, 0.08);
+    } else {
+      bandLow = follow(bandLow, fromFile * 0.4, 0.12, 0.06);
+      bandMid = follow(bandMid, fromFile * 0.3, 0.12, 0.06);
+      bandHigh = follow(bandHigh, fromFile * 0.2, 0.12, 0.06);
+    }
   }
 
   function capsule(x, mid, w, h) {
@@ -517,44 +575,61 @@ const OPEN_TITLE = "ASMR · sleep";
         : ((1 - pe) * 0.16 - 0.02).toFixed(3) + "em";
     }
 
-    let live = false;
-    if (!reduced && drivingAudio && analyser && !audio.paused && !atEnd) {
-      analyser.getByteFrequencyData(freq);
-      live = true;
-    }
+    if (!reduced) sampleLevel(time);
+    const live = !reduced && !atEnd && headIndex > 0;
 
     ctx2d.clearRect(0, 0, w, h);
-    const tail = bars * 0.12;
+    const activeSpan = bars * 0.2;
     for (let pass = 0; pass < 2; pass += 1) {
       for (let i = 0; i < bars; i += 1) {
         const bin = Math.min(n - 1, Math.round((i / bars) * n));
         const rms = envelope.rms[bin] || 0;
-        const lit = atEnd || (headIndex > 0 && i <= headIndex);
-        if (pass === 0 && !lit) continue;
+        const ahead = !atEnd && i > headIndex;
+        const behind = headIndex - i;
+        const active = live && behind >= 0 && behind <= activeSpan;
+        const falloff = active ? Math.cos((behind / activeSpan) * Math.PI * 0.5) : 0;
+        if (pass === 0 && !active) continue;
         let bh = Math.max(1.4, (rms || 0.04) * reach);
         const stagger = reduced
           ? 1
           : clamp(enter * 1.28 - (i / bars) * 0.28, 0, 1);
-        if (lit) {
-          let mod = 0;
-          if (live && i >= headIndex - tail && i <= headIndex) {
-            const u = (i - (headIndex - tail)) / Math.max(1, tail);
-            const idx = Math.min(freq.length - 1, Math.floor(u * (freq.length - 1)));
-            mod = (freq[idx] / 255 - 0.35) * 0.1;
-          }
-          bh *= 1 + breathOf(i, now, true, atEnd) + mod;
+        if (active) {
+          const neighbor = 0.5 + 0.5 * Math.sin(i * 0.85);
+          const band = clamp(
+            bandLow * (0.55 - neighbor * 0.2) + bandMid * 0.3 + bandHigh * (0.2 + neighbor * 0.25),
+            0,
+            1
+          );
+          const level = clamp(liveLevel * 0.84 + band * 0.16, 0, 1);
+          const mul = 0.62 + 0.66 * level;
+          bh *= 1 + (mul - 1) * falloff;
+        } else if (!ahead) {
+          bh *= 1 + breathOf(i, now, true);
         }
         const color = hfColor(envelope.hf[bin] || 0);
         const x = i * gap + (gap - barW) / 2;
         ctx2d.fillStyle = color;
         if (pass === 0) {
-          ctx2d.globalAlpha = 0.28 * rms * stagger * (1 - pe * 0.4);
-          capsule(x - barW * 0.45, mid, barW * 1.9, bh * 1.08);
+          ctx2d.globalAlpha = (0.08 + 0.18 * liveLevel) * falloff * stagger * (1 - pe * 0.35);
+          capsule(x - barW * 0.5, mid, barW * 2, bh * 1.1);
         } else {
-          ctx2d.globalAlpha = (lit ? 0.94 : 0.12) * stagger;
+          const body = ahead ? 0.14 : (active ? 0.74 + 0.2 * liveLevel * falloff : 0.8);
+          ctx2d.globalAlpha = body * stagger;
           capsule(x, mid, barW, bh);
         }
       }
+    }
+    if (!atEnd && headIndex > 0.4) {
+      const hx = Math.min(w - 1, headIndex * gap);
+      const lift = reduced ? 0 : liveLevel;
+      ctx2d.globalAlpha = (0.32 + 0.28 * lift) * (1 - pe * 0.45);
+      ctx2d.strokeStyle = hfColor(0.1 + lift * 0.32);
+      ctx2d.lineWidth = 1;
+      ctx2d.beginPath();
+      const half = reach * (0.18 + lift * 0.1);
+      ctx2d.moveTo(hx, mid - half);
+      ctx2d.lineTo(hx, mid + half);
+      ctx2d.stroke();
     }
     ctx2d.globalAlpha = 1;
   }

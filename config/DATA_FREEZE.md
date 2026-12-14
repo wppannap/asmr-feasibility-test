@@ -1,8 +1,8 @@
 # DATA_FREEZE
 
-SHA-256 of files under `web/data/` at publish time (2026-12-14T13:32:35Z).
+SHA-256 of files under `web/data/` at publish time (2026-12-14T15:06:08Z).
 
-- `data/asmr_open_envelope.json`: `1597862930a590839c3f655b350150aa0786e2173f73c5ab6239ece7f1483e09`
+- `data/asmr_open_envelope.json`: `90fa13a9814dbc0be3bc79483b70bb891a533730ae7939040a4e734a085cab40`
 - `data/bedroom_filter_20.json`: `411d4aa3afee1759abb720956e1abb06e31025681321c0ae1aa2360f1f01e8f2`
 - `data/countries-50m.json`: `04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394`
 - `data/trends_country_v3c.json`: `075e0121927b1479a49b019333aeb5514abf1d1e2a85fde532eeac3a7efb55e6`
